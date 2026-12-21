@@ -12,7 +12,9 @@ const store = {
 };
 
 export default async (req) => {
-  game ||= createGame({ apiKey: Netlify.env.get('TMDB_API_KEY') });
+  const apiKey = Netlify.env.get('TMDB_API_KEY');
+  if (!apiKey) return Response.json({ error: 'Server is missing TMDB_API_KEY' }, { status: 503 });
+  game ||= createGame({ apiKey });
   return handle(req, { game, store });
 };
 
