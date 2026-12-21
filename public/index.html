@@ -471,29 +471,43 @@ function loadC3D(){if(c3dLoading||!window.WebGLRenderingContext)return;c3dLoadin
 // the window that opens onto the game are all driven by one clock and one camera (warpScene().frame(t)),
 // so nothing ever moves on its own track.
 const WARP={ // cell centre, strip angle and window size as fractions of the logo (measured from logo.png)
-  movie:{cx:.3955,cy:.4358,ang:-4.1,w:.170,h:.107,hd:'warp-movie.png',hx:.2257,hy:.2656,hs:.3397,c:['#ff8fc0','#ef2c84','#a0124f']},
-  person:{cx:.7631,cy:.4828,ang:-38.8,w:.168,h:.118,hd:'warp-person.png',hx:.5933,hy:.3126,hs:.3397,c:['#b4fff8','#14e8de','#067a82']},
+  movie:{cx:.3955,cy:.4358,ang:-15.1,w:.148,h:.092,bt:.03,k:4.1,hd:'warp-movie.png',hx:.2257,hy:.2656,hs:.3397,c:['#ff8fc0','#ef2c84','#a0124f']},
+  person:{cx:.7631,cy:.4828,ang:-43.1,w:.160,h:.104,bt:.026,k:-1.1,hd:'warp-person.png',hx:.5933,hy:.3126,hs:.3397,c:['#b4fff8','#14e8de','#067a82']},
 };
-let WT={pull:170,keys:[[0],[300,.15],[620,.6],[820,1],[1150,2.4]],open:[.55,1],vec:[.36,.46],rot:.55,ctr:.5}; // timing knobs
+let WT={pull:170,keys:[[0],[300,.15],[620,.6],[820,1],[1150,2.4]],open:[.55,1],vec:[.1,.32],flat:[.3,.95],rot:.55,ctr:.5}; // timing knobs
 const WIMG={};
 function warpPreload(){for(const k in WARP)if(!WIMG[k]){const i=new Image();i.src=WARP[k].hd;WIMG[k]=i}}
 function peek(type){const L=POOL[type],byId=new Map(L.map(x=>[x.id,x])),k='cg_deck_'+type;
   let d=ls.get(k,[]).filter(id=>byId.has(id));if(!d.length){d=deal(L);ls.set(k,d)}return byId.get(d[0])}
 const wcl=k=>k<0?0:k>1?1:k, wss=(a,b,k)=>{k=wcl((k-a)/(b-a));return k*k*(3-2*k)}, wout=k=>1-Math.pow(1-wcl(k),3);
 function wrr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fill()}
-// The film strip in cell coordinates: x runs along the strip, the centre cell's window is cw x ch.
-function warpStrip(x,cw,ch,L,c){
-  const bt=.027*L,dw=.0045*L,pitch=cw+dw,X=pitch*1.7,hw=.0145*L,hh=.0105*L,sp=pitch/4,A=x.globalAlpha;
-  const f=v=>1-wss(X*.5,X,Math.abs(v));                       // fade along the strip
-  const along=(col)=>{const q=x.createLinearGradient(-X,0,X,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.25,col);q.addColorStop(.75,col);q.addColorStop(1,'rgba(0,0,0,0)');return q};
-  x.fillStyle=along('#1a0e25');x.fillRect(-X,-ch/2-bt,2*X,ch+2*bt);
-  const gr=x.createLinearGradient(0,-ch/2,0,ch/2);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);
-  x.fillStyle=gr;for(let k=-1;k<=1;k++){x.globalAlpha=A*f(k*pitch);x.fillRect(k*pitch-cw/2,-ch/2,cw,ch)}
-  x.globalAlpha=A*.22;x.fillStyle='#fff';x.beginPath();x.moveTo(-cw/2,-ch*.02);x.lineTo(cw/2,-ch*.4);x.lineTo(cw/2,-ch*.3);x.lineTo(-cw/2,ch*.08);x.fill();
-  x.globalAlpha=A;x.fillStyle=along('rgba(255,255,255,.16)');x.fillRect(-X,-ch/2-bt,2*X,bt*.12);x.fillRect(-X,ch/2+bt*.88,2*X,bt*.12);
-  x.fillStyle='#f4eef9';const n=Math.ceil(X/sp);
-  for(let i=-n;i<=n;i++){x.globalAlpha=A*f(i*sp);for(const yy of[-ch/2-bt/2,ch/2+bt/2])wrr(x,i*sp-hw/2,yy-hh/2,hw,hh,hh*.3)}
-  x.globalAlpha=A;
+// The film strip in cell coordinates (x along the strip, y across; the centre cell's window is cw x ch), bent
+// along an arc of curvature kp (1/px, 0 = straight) so it matches the curved strip in the logo, then flattens.
+// Drawn solid onto its own canvas (o), its ends faded with a mask that follows the curve.
+// Returns a function that traces any piece of the strip on a context (used to cut the window out).
+function warpStrip(o,cw,ch,L,c,kp,bf=.027){
+  const bt=bf*L,dw=.0045*L,pitch=cw+dw,X=pitch*1.7,hw=.0145*L,hh=.0105*L,sp=pitch/4;
+  const flip=kp<0?-1:1;kp=Math.abs(kp);const R=kp*X>.004?1/kp:0;
+  const band=(x,x0,x1,y0,y1)=>{x.beginPath();if(!R){x.rect(x0,y0,x1-x0,y1-y0);return}
+    x.arc(0,R,R-y0,x0/R-Math.PI/2,x1/R-Math.PI/2);x.arc(0,R,R-y1,x1/R-Math.PI/2,x0/R-Math.PI/2,true);x.closePath()};
+  const at=(u,v)=>R?[(R-v)*Math.sin(u/R),R-(R-v)*Math.cos(u/R),u/R]:[u,v,0];
+  o.save();o.scale(1,flip);
+  o.fillStyle='#1a0e25';band(o,-X,X,-ch/2-bt,ch/2+bt);o.fill();
+  const cc=flip>0?c:[c[2],c[1],c[0]];
+  const gr=R?o.createRadialGradient(0,R,R-ch/2,0,R,R+ch/2):o.createLinearGradient(0,ch/2,0,-ch/2);
+  gr.addColorStop(0,cc[2]);gr.addColorStop(.55,cc[1]);gr.addColorStop(1,cc[0]);o.fillStyle=gr;
+  for(let k=-1;k<=1;k++){band(o,k*pitch-cw/2,k*pitch+cw/2,-ch/2,ch/2);o.fill()}
+  o.globalAlpha=.2;o.fillStyle='#fff';band(o,-cw/2,cw/2,-ch*.34*flip-ch*.05,-ch*.34*flip+ch*.05);o.fill();
+  o.globalAlpha=.16;band(o,-X,X,-ch/2-bt,-ch/2-bt*.88);o.fill();band(o,-X,X,ch/2+bt*.88,ch/2+bt);o.fill();o.globalAlpha=1;
+  o.fillStyle='#f4eef9';const m=Math.ceil(X/sp);
+  for(let i=-m;i<=m;i++)for(const yy of[-ch/2-bt/2,ch/2+bt/2]){const[px,py,th]=at(i*sp,yy);o.save();o.translate(px,py);o.rotate(th);wrr(o,-hw/2,-hh/2,hw,hh,hh*.3);o.restore()}
+  // fade both ends along the strip
+  let fm;if(R){const w=X/R/(2*Math.PI);fm=o.createConicGradient(-Math.PI*1.5,0,R);
+    fm.addColorStop(0,'rgba(0,0,0,0)');fm.addColorStop(.5-w,'rgba(0,0,0,0)');fm.addColorStop(.5-w*.5,'#000');fm.addColorStop(.5+w*.5,'#000');fm.addColorStop(.5+w,'rgba(0,0,0,0)');fm.addColorStop(1,'rgba(0,0,0,0)')}
+  else{fm=o.createLinearGradient(-X,0,X,0);fm.addColorStop(0,'rgba(0,0,0,0)');fm.addColorStop(.25,'#000');fm.addColorStop(.75,'#000');fm.addColorStop(1,'rgba(0,0,0,0)')}
+  o.globalCompositeOperation='destination-in';o.fillStyle=fm;o.fillRect(-3*X,-3*X-R,6*X,6*X+2*R);o.globalCompositeOperation='source-over';
+  o.restore();
+  return(x,x0,x1,y0,y1)=>{x.save();x.scale(1,flip);band(x,x0,x1,y0,y1);x.restore()};
 }
 // Smooth monotone curve through [time, size] keys (size in log space, flat at both ends), for pacing the zoom.
 function wkeys(K){
@@ -512,8 +526,9 @@ function warpScene(type,cb){
   const cover=Math.max((tall?H:W)/cw,(tall?W:H)/ch)*1.06, s0=.93, K=WT.keys.map((k,i)=>i?k:[0,s0/cover]), dive=K.at(-1)[0];
   const zf=wkeys(K),sAt=u=>cover*Math.exp(zf(u*dive));
   const minD=Math.min(W,H),lg=Math.log;
-  const vec0=lg(WT.vec[0]*minD/ch),vec1=lg(WT.vec[1]*minD/ch),op0=lg(cover*WT.open[0]),op1=lg(cover*WT.open[1]);
+  const vec0=lg(WT.vec[0]*minD/ch),vec1=lg(WT.vec[1]*minD/ch),fl0=lg(cover*WT.flat[0]),fl1=lg(cover*WT.flat[1]),op0=lg(cover*WT.open[0]),op1=lg(cover*WT.open[1]);
   const cv=document.createElement('canvas');cv.id='warp';cv.width=W*dpr;cv.height=H*dpr;document.body.appendChild(cv);
+  const oc=document.createElement('canvas');oc.width=cv.width;oc.height=cv.height;const o=oc.getContext('2d');
   const x=cv.getContext('2d'),menu=$('#menu'),play=$('#play'),mr=menu.getBoundingClientRect(),hd=WIMG[type];
   menu.style.transformOrigin=`${P.x-mr.left}px ${P.y-mr.top}px`;menu.style.willChange='transform';img.style.visibility='hidden';
   let opened=false,covered=false;
@@ -522,7 +537,7 @@ function warpScene(type,cb){
     if(t<WT.pull){const e=wout(t/WT.pull);s=1+(s0-1)*e;rot=-.06*rEnd*e}       // a beat of anticipation
     else{u=wcl((t-WT.pull)/dive);s=sAt(u);rot=rEnd*(-.06+1.06*wss(0,WT.rot,u))}
     const c=wss(0,WT.ctr,u),Ax=P.x+(W/2-P.x)*c,Ay=P.y+(H*.48-P.y)*c,l=lg(s);
-    const vec=wss(vec0,vec1,l),open=wss(op0,op1,l),bgA=wss(.04,.3,u);
+    const vec=WT.forceVec!=null?WT.forceVec:wss(vec0,vec1,l),open=wss(op0,op1,l),bgA=wss(.04,.3,u);
     if(!covered&&bgA>=1){covered=true;cb.cover()}
     if(!opened&&open>0){opened=true;cb.open()}
     if(!covered){menu.style.transform=`translate(${Ax-P.x}px,${Ay-P.y}px) rotate(${rot}rad) scale(${s})`}
@@ -532,10 +547,14 @@ function warpScene(type,cb){
     x.translate(Ax,Ay);x.rotate(rot);x.scale(s,s);x.translate(-P.x,-P.y);
     if(open<.6){x.drawImage(img,r.left,r.top,L,L);if(hd&&hd.complete&&hd.naturalWidth)x.drawImage(hd,r.left+g.hx*L,r.top+g.hy*L,g.hs*L,g.hs*L)}
     x.translate(P.x,P.y);x.rotate(a);
-    if(vec>0){x.globalAlpha=vec;warpStrip(x,cw,ch,L,g.c);x.globalAlpha=1}
+    const kp=(g.k||0)/L*(1-wss(fl0,fl1,l));   // the strip's curve, flattening as we close in
+    let cut=null;
+    if(vec>0){const T=x.getTransform();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,oc.width,oc.height);o.setTransform(T);
+      cut=warpStrip(o,cw,ch,L,g.c,kp,g.bt);x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=vec;x.drawImage(oc,0,0);x.restore()}
+    const win=()=>{if(cut)cut(x,-cw/2,cw/2,-ch/2,ch/2);else{x.beginPath();x.rect(-cw/2,-ch/2,cw,ch)}};
     const glow=Math.sin(Math.PI*wcl(open*1.4))*.55;
-    if(glow>0){const q=x.createRadialGradient(0,0,0,0,0,cw*.6);q.addColorStop(0,'rgba(255,255,255,'+glow+')');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(-cw/2,-ch/2,cw,ch)}
-    if(open>0){x.globalCompositeOperation='destination-out';x.globalAlpha=open;x.fillStyle='#000';x.fillRect(-cw/2,-ch/2,cw,ch);x.globalCompositeOperation='source-over';x.globalAlpha=1}
+    if(glow>0){const q=x.createRadialGradient(0,0,0,0,0,cw*.6);q.addColorStop(0,'rgba(255,255,255,'+glow+')');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;win();x.fill()}
+    if(open>0){x.globalCompositeOperation='destination-out';x.globalAlpha=open;x.fillStyle='#000';win();x.fill();x.globalCompositeOperation='source-over';x.globalAlpha=1}
     frame.info={s,win:Math.round(ch*s/W*100),rot:Math.round(rot/rEnd*100),vec:+vec.toFixed(2),open:+open.toFixed(2)};
     return t>=WT.pull+dive;
   }
