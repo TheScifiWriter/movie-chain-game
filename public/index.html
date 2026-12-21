@@ -144,22 +144,41 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .badge{font-family:var(--disp);font-size:10px;letter-spacing:.14em;padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:3px;color:#1b1030}.badge.st{background:var(--gold)}.badge.you{background:var(--grn)}.badge.game{background:var(--cy)}
 #cut{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;gap:28px;background:rgba(0,0,0,.95) radial-gradient(circle,transparent 30%,rgba(255,40,60,.35))}
 #cut.on{display:flex;animation:cin .25s both}#cut.off{animation:cout .45s both}@keyframes cin{from{opacity:0}}@keyframes cout{to{opacity:0}}
-.clap{width:240px;animation:cdrop .3s cubic-bezier(.2,.9,.3,1.2) both;filter:drop-shadow(0 20px 40px rgba(0,0,0,.8))}@keyframes cdrop{from{transform:translateY(-70vh) rotate(-8deg)}}
-.arm{height:36px;background:repeating-linear-gradient(115deg,#f6f3ff 0 22px,#14102a 22px 44px);border:3px solid #f6f3ff;border-radius:6px 6px 0 0;transform-origin:left bottom;animation:csnap .1s .32s both cubic-bezier(.6,0,1,1)}@keyframes csnap{from{transform:rotate(-34deg)}to{transform:rotate(0)}}
-.cb{background:#14102a;border:3px solid #f6f3ff;border-top:0;border-radius:0 0 8px 8px;padding:14px 16px;font-family:var(--disp);font-size:16px;line-height:1.5;color:var(--gold);text-align:left}.cb small{display:block;color:var(--mut);font-size:10px;letter-spacing:.2em}
-.cuttxt{font-family:var(--disp);font-size:clamp(70px,24vw,120px);color:var(--bad);text-shadow:0 5px 0 #5a0a14,0 0 60px rgba(255,77,94,.9);animation:cslam .25s .4s cubic-bezier(.2,.9,.3,1.4) both,cglitch .5s .65s steps(2) infinite}
-@keyframes cslam{from{opacity:0;transform:scale(4) rotate(-8deg)}to{opacity:1}}@keyframes cglitch{25%{transform:translate(-5px,2px);text-shadow:-5px 0 var(--cy),5px 0 var(--pink)}75%{transform:translate(5px,-2px);text-shadow:5px 0 var(--cy),-5px 0 var(--pink)}}
+/* 3D clapperboard: each part is a stack of layers (front face + darker edge layers) so it has real thickness. */
+.c3w{perspective:900px;perspective-origin:50% 35%;width:270px;height:240px}
+.c3{position:relative;width:270px;height:240px;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-30deg) rotateZ(-3deg);
+  animation:cfly .58s cubic-bezier(.12,.75,.25,1) both,cimpact .5s .64s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes cfly{0%{transform:translate3d(-25vw,-70vh,-1600px) rotateX(75deg) rotateY(-70deg) rotateZ(-50deg)}70%{transform:translate3d(0,8px,40px) rotateX(10deg) rotateY(-14deg) rotateZ(2deg)}100%{transform:rotateX(14deg) rotateY(-30deg) rotateZ(-3deg)}}
+@keyframes cimpact{0%{transform:rotateX(14deg) rotateY(-30deg) rotateZ(-3deg)}18%{transform:translate3d(0,14px,90px) rotateX(4deg) rotateY(-20deg) rotateZ(3deg)}45%{transform:translate3d(0,-4px,20px) rotateX(18deg) rotateY(-32deg) rotateZ(-5deg)}100%{transform:rotateX(14deg) rotateY(-30deg) rotateZ(-3deg)}}
+.c3 .pt{position:absolute;transform-style:preserve-3d}.c3 .ly{position:absolute;inset:0;border-radius:inherit;backface-visibility:visible}
+.c3 .slab{left:0;top:62px;width:270px;height:178px;border-radius:4px 4px 12px 12px}
+.c3 .bar{left:0;top:36px;width:270px;height:28px;border-radius:4px}
+.c3 .arm{left:0;top:6px;width:270px;height:28px;border-radius:4px;transform-origin:10px 100%;transform:translateZ(6px) rotateZ(0deg);
+  animation:carm .62s both,cslam .07s .6s cubic-bezier(.75,0,1,1) forwards}
+@keyframes carm{0%{transform:translateZ(6px) rotateZ(-28deg)}75%{transform:translateZ(6px) rotateZ(-30deg)}100%{transform:translateZ(6px) rotateZ(-50deg)}}
+@keyframes cslam{from{transform:translateZ(6px) rotateZ(-50deg)}to{transform:translateZ(6px) rotateZ(0deg)}}
+.c3 .stripes{background:repeating-linear-gradient(115deg,#f6f3ff 0 24px,#14102a 24px 48px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.4)}
+.c3 .stripes::after,.c3 .board::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.28),transparent 40%,rgba(0,0,0,.25))}
+.c3 .board{background:#191230;border:3px solid #f6f3ff;padding:14px 16px;font-family:var(--disp);color:var(--gold);text-align:left;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.c3 .board small{color:var(--mut);font-size:10px;letter-spacing:.22em}.c3 .board .row2{display:flex;border-top:2px solid rgba(246,243,255,.5);padding-top:8px;gap:0;font-size:17px;line-height:1.25}
+.c3 .board .row2>div{flex:1}.c3 .board .row2>div+div{border-left:2px solid rgba(246,243,255,.5);padding-left:12px}
+.c3 .board .row2 small{display:block;font-size:9px}
+.c3 .pin{position:absolute;left:2px;top:22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#ffc83d 45%,#8a5a00);transform:translateZ(10px);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#cut.hit::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.85),rgba(255,77,94,.25) 35%,transparent 65%);animation:chit .35s ease-out forwards;pointer-events:none}@keyframes chit{to{opacity:0}}
+#cut.hit .c3w{animation:cshk .4s}@keyframes cshk{15%{transform:translate(-10px,6px)}35%{transform:translate(9px,-6px)}55%{transform:translate(-6px,3px)}75%{transform:translate(4px,-2px)}}
+.cuttxt{font-family:var(--disp);font-size:clamp(70px,24vw,120px);color:var(--bad);text-shadow:0 5px 0 #5a0a14,0 0 60px rgba(255,77,94,.9);animation:ctxt .25s .68s cubic-bezier(.2,.9,.3,1.4) both,cglitch .5s .95s steps(2) infinite}
+@keyframes ctxt{from{opacity:0;transform:scale(4) rotate(-8deg)}to{opacity:1}}@keyframes cglitch{25%{transform:translate(-5px,2px);text-shadow:-5px 0 var(--cy),5px 0 var(--pink)}75%{transform:translate(5px,-2px);text-shadow:5px 0 var(--cy),-5px 0 var(--pink)}}
 .tapskip{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);font-size:11px;color:var(--mut);letter-spacing:.25em}
 body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6px) rotate(-1deg)}30%{transform:translate(12px,-8px) rotate(1deg)}50%{transform:translate(-10px,5px)}70%{transform:translate(8px,-4px)}}
 #over.on>*{animation:rise .6s cubic-bezier(.2,.9,.3,1.2) both}@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.94)}}
 #over.on>#ft{animation:stamp .5s .7s cubic-bezier(.2,.9,.3,1.4) both}@keyframes stamp{from{opacity:0;transform:scale(3.5) rotate(-14deg)}to{opacity:1;transform:rotate(-3deg)}}
 #over.on>:nth-child(1){animation-delay:.05s}#over.on>:nth-child(2){animation-delay:.15s}#over.on>:nth-child(3){animation-delay:.2s}#over.on>:nth-child(4){animation-delay:.6s}#over.on>:nth-child(6){animation-delay:.95s}#over.on>:nth-child(7){animation-delay:1.1s}#over.on>:nth-child(8){animation-delay:1.2s}#over.on>:nth-child(9){animation-delay:1.4s}#over.on>:nth-child(10){animation-delay:1.5s}#over.on>:nth-child(11){animation-delay:1.6s}#over.on>:nth-child(12){animation-delay:1.7s}
 #over.on .card{animation:rise .5s both}
-@media(prefers-reduced-motion:reduce){.mark,.clap,.arm,.cuttxt,body.shk #app,.hero,#stage.crash,.view,#toast.on,.nb,.step{animation:none!important}#over.on>*,#over.on .card{animation:none!important}#toast.on{opacity:1;transition:opacity .3s}}
+@media(prefers-reduced-motion:reduce){.mark,.c3,.c3 .arm,#cut.hit .c3w,.cuttxt,body.shk #app,.hero,#stage.crash,.view,#toast.on,.nb,.step{animation:none!important}#over.on>*,#over.on .card{animation:none!important}#toast.on{opacity:1;transition:opacity .3s}}
 </style></head>
 <body>
 <div id="bg"></div><div id="glow"></div><canvas id="fx"></canvas><div id="flash"></div><div id="toast" aria-live="polite"></div>
-<div id="cut" onclick="finishOver()"><div class="clap"><div class="arm"></div><div class="cb"><small>THE MOVIE CHAIN</small><span id="cs"></span></div></div><div class="cuttxt">CUT!</div><div class="tapskip">TAP TO SKIP</div></div>
+<div id="cut" onclick="finishOver()"><div class="c3w"><div class="c3" id="c3"></div></div><div class="cuttxt">CUT!</div><div class="tapskip">TAP TO SKIP</div></div>
 <noscript><p style="position:relative;z-index:3;text-align:center;padding:20px;color:#fff">The Movie Chain Game needs JavaScript to play. Turn it on and reload the page.</p></noscript>
 <div id="app">
  <section class="view on" id="menu">
@@ -456,10 +475,50 @@ function over(typed,against,hints,complete){
   $('#save').style.display=S.pts>0&&!S.saved?'flex':'none';$('#savemsg').textContent='';$('#savemsg').className='savemsg';
   $('#nm').value=ls.get('cg_name','');$('#savebtn').disabled=false;
   S.cutT=setTimeout(()=>{
-    $('#cs').innerHTML=`LINKS ${S.links}<br>SCORE ${S.pts}`;$('#cut').classList.add('on');
-    setTimeout(()=>{tone(1400,.05,'square',.3);tone(90,.25,'sine',.6);vib([120,50,200])},360);
-    S.cutT=setTimeout(finishOver,1500);
+    $('#cl').textContent=S.links;$('#cp').textContent=S.pts;const cut=$('#cut');cut.classList.remove('hit');cut.classList.add('on');sfxWhoosh();
+    S.cutT=setTimeout(()=>{if(S.cutDone)return;sfxClack();vib([120,50,200]);void cut.offsetWidth;cut.classList.add('hit');dust();
+      S.cutT=setTimeout(finishOver,1250)},calm()?0:665);
   },complete?150:450);
+}
+// Build the 3D clapperboard once: front face plus edge layers behind it for thickness.
+(function(){
+  const stack=(n,edge,front,cls='')=>Array.from({length:n},(_,i)=>i?`<div class="ly" style="transform:translateZ(${-i*2.5}px);background:${i===n-1?'#05030a':edge}"></div>`:`<div class="ly ${cls}" style="transform:translateZ(0)">${front}</div>`).reverse().join('');
+  $('#c3').innerHTML=
+    `<div class="pt slab">${stack(13,'#2a2140','<small>THE MOVIE CHAIN · PROD. 001</small><div class="row2"><div><small>LINKS</small><span id="cl">0</span></div><div><small>SCORE</small><span id="cp">0</span></div></div><div class="row2"><div><small>SCENE</small>FINAL</div><div><small>TAKE</small>1</div></div>','board')}</div>`+
+    `<div class="pt bar">${stack(9,'#3a3352','','stripes')}</div>`+
+    `<div class="pt arm">${stack(9,'#3a3352','','stripes')}</div><div class="pin"></div>`;
+})();
+function noiseHit(at,d,f0,f1,v,type='bandpass'){
+  const a=audio();if(!a||S.mute)return;try{
+    const n=a.currentTime+at,len=Math.ceil(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),ch=b.getChannelData(0);
+    for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;
+    const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=b;fl.type=type;fl.Q.value=1.2;
+    fl.frequency.setValueAtTime(f0,n);fl.frequency.exponentialRampToValueAtTime(f1,n+d);
+    g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+d*.6);g.gain.exponentialRampToValueAtTime(.0001,n+d);
+    src.connect(fl);fl.connect(g);g.connect(a.destination);src.start(n);src.stop(n+d+.02);
+  }catch{}
+}
+function sfxWhoosh(){noiseHit(0,.55,300,2400,.25)}
+function sfxClack(){
+  noiseHit(0,.06,3000,1800,.9,'highpass');           // wood crack
+  voice(1400,0,.05,{type:'square',v:.12,det:0});      // snap
+  voice(95,0,.35,{type:'sine',v:.6,det:0,glide:2});   // body thump
+  noiseHit(.02,.4,900,200,.12,'lowpass');             // room rumble
+}
+// Chalk dust puffing out of the hinge when the arm slams shut.
+function dust(){
+  if(calm())return;
+  const pin=$('#c3 .pin').getBoundingClientRect(),bar=$('#c3 .bar').getBoundingClientRect();
+  const c=$('#fx'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+  c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  const P=Array.from({length:34},()=>{const fx=Math.random(),q=-Math.PI/2+(Math.random()-.5)*2.6,sp=1+Math.random()*5;
+    return{x:pin.left+(bar.right-pin.left)*fx,y:bar.top+4,vx:Math.cos(q)*sp+(fx-.5)*3,vy:Math.sin(q)*sp,r:4+Math.random()*10,g:.6+Math.random()*.6,spark:Math.random()<.25}});
+  let f=0;(function t(){x.clearRect(0,0,W,H);
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vx*=.94;p.vy=p.vy*.94+(p.spark?.25:-.02);p.r+=p.spark?0:p.g;
+      const a=Math.max(0,1-f/45);
+      if(p.spark){x.fillStyle=`rgba(255,220,140,${a})`;x.fillRect(p.x,p.y,3,3)}
+      else{const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,`rgba(235,230,250,${.55*a})`);g.addColorStop(1,'rgba(235,230,250,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}
+    if(++f<48)requestAnimationFrame(t);else x.clearRect(0,0,W,H)})();
 }
 function finishOver(){
   if(S.cutDone)return;S.cutDone=true;clearTimeout(S.cutT);

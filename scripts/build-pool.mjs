@@ -38,7 +38,7 @@ const movies = pages.slice(0, MOVIE_PAGES).flatMap(p => p.results)
   .map(m => ({ id: m.id, type: 'movie', name: m.title, img: m.poster_path, sub: (m.release_date || '').slice(0, 4), anim: (m.genre_ids || []).includes(16) }));
 
 // Count how often each actor is top-billed across the top movies.
-const tally = new Map(), dictPeople = new Map();
+const dictPeople = new Map();
 const castOf = new Map();
 await pmap(allMovies.slice(0, 900), 8, async m => { castOf.set(m.id, (await tmdb(`/movie/${m.id}/credits`)).cast); });
 // Star power: how many big films someone was billed near the top of, weighted by how big the film is
@@ -53,19 +53,14 @@ for (const [mid, c] of castOf) for (const p of c) {
   dictPeople.set(p.id, d);
 }
 for (const d of dictPeople.values()) d[4] = Math.round(d[4]);
-await pmap(movies.filter(m => !m.anim).slice(0, 350), 8, async m => {
-  const c = { cast: castOf.get(m.id) || [] };
-  for (const p of c.cast) {
-    if (p.order > 3 || !p.profile_path || p.known_for_department !== 'Acting') continue;
-    const t = tally.get(p.id) || { id: p.id, type: 'person', name: p.name, img: p.profile_path, sub: 'Actor', n: 0, lead: 0 };
-    t.n++; if (p.order === 0) t.lead++;
-    tally.set(p.id, t);
-  }
-});
-const actors = [...tally.values()]
-  .filter(a => a.n >= 2 || a.lead >= 1)
-  .sort((a, b) => b.n - a.n)
-  .map(({ n, lead, ...a }) => a);
+// Starting actors: the 220 best-known faces, ranked by a blend of star power (big films they led)
+// and TMDB popularity (who people know right now). Either one alone lets odd names through.
+const ACTORS = 220;
+const withPhoto = [...dictPeople.values()].filter(d => d[2]);
+const rankBy = i => new Map([...withPhoto].sort((x, y) => y[i] - x[i]).map((d, k) => [d[0], k]));
+const rStar = rankBy(4), rPop = rankBy(3);
+const actors = withPhoto.sort((x, y) => (rStar.get(x[0]) * .6 + rPop.get(x[0]) * .4) - (rStar.get(y[0]) * .6 + rPop.get(y[0]) * .4))
+  .slice(0, ACTORS).map(([id, name, img]) => ({ id, type: 'person', name, img, sub: 'Actor' }));
 
 fs.writeFileSync(path.join(root, 'public', 'pool.json'), JSON.stringify({ built: new Date().toISOString().slice(0, 10), movie: movies.map(({ anim, ...m }) => m), person: actors }));
 const names = {
