@@ -437,7 +437,7 @@ const bestGet=()=>+ls.get('cg_best',0)||0;
 document.addEventListener('pointermove',e=>{const h=document.querySelector('.hero');if(!h||calm()||e.pointerType==='mouse'&&!e.buttons)return;const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*28+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*28+'deg')});
 document.addEventListener('pointerup',()=>{const h=document.querySelector('.hero');if(h){h.style.setProperty('--rx','0deg');h.style.setProperty('--ry','0deg')}});
 function view(v){document.querySelectorAll('.view').forEach(e=>{if(!warping)e.style.animation='';e.classList.toggle('on',e.id===v)});if(v!=='play')glow(null);scrollTo(0,0)}
-function glow(it){$('#glow').style.setProperty('--h',it?hue(it.name):300);const b=$('#bg');if(it&&it.img){b.style.backgroundImage=`url(${IMG}w342${it.img})`;b.classList.add('on')}else b.classList.remove('on')}
+function glow(it){if(S.holdGlow){S.pendingGlow=it;return}$('#glow').style.setProperty('--h',it?hue(it.name):300);const b=$('#bg');if(it&&it.img){b.style.backgroundImage=`url(${IMG}w342${it.img})`;b.classList.add('on')}else b.classList.remove('on')}
 function menu(){view('menu');const b=bestGet();$('#best').innerHTML=b?'YOUR BEST SCORE:<b>'+b+'</b>':'';renderLB('#lb0');loadLB()}
 
 // ---- API ----
@@ -504,8 +504,8 @@ function wkeys(K){
   return t=>{if(t<=X[0])return Y[0];if(t>=X[n-1])return Y[n-1];let i=0;while(t>X[i+1])i++;
     const h=X[i+1]-X[i],u=(t-X[i])/h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*Y[i]+(u3-2*u2+u)*h*m[i]+(-2*u3+3*u2)*Y[i+1]+(u3-u2)*h*m[i+1]}}
 function wbez(a,b,c,d){return t=>{let lo=0,hi=1;for(let i=0;i<28;i++){const m=(lo+hi)/2,n=1-m;(3*m*n*n*a+3*m*m*n*c+m*m*m<t)?lo=m:hi=m}const m=(lo+hi)/2,n=1-m;return 3*m*n*n*b+3*m*m*n*d+m*m*m}}
-function warpScene(type,onOpen){
-  const g=WARP[type],img=$('#menu .mark'),r=img.getBoundingClientRect(),W=innerWidth,H=innerHeight,L=r.width,dpr=Math.min(2,devicePixelRatio||1);
+function warpScene(type,cb){
+  const g=WARP[type],img=$('#menu .mark'),r=img.getBoundingClientRect(),W=innerWidth,H=innerHeight,L=r.width,dpr=Math.min(W<700?1.5:2,devicePixelRatio||1);
   const P={x:r.left+g.cx*L,y:r.top+g.cy*L},a=g.ang*Math.PI/180,cw=g.w*L,ch=g.h*L,tall=H>W*1.05;
   // Turn the strip to run up a phone screen (across a wide one), whichever way is the shorter turn.
   let rEnd=(tall?-Math.PI/2:0)-a;while(rEnd>Math.PI/2)rEnd-=Math.PI;while(rEnd<-Math.PI/2)rEnd+=Math.PI;
@@ -516,16 +516,17 @@ function warpScene(type,onOpen){
   const cv=document.createElement('canvas');cv.id='warp';cv.width=W*dpr;cv.height=H*dpr;document.body.appendChild(cv);
   const x=cv.getContext('2d'),menu=$('#menu'),play=$('#play'),mr=menu.getBoundingClientRect(),hd=WIMG[type];
   menu.style.transformOrigin=`${P.x-mr.left}px ${P.y-mr.top}px`;menu.style.willChange='transform';img.style.visibility='hidden';
-  let opened=false;
+  let opened=false,covered=false;
   function frame(t){
     let s,rot,u=0;
     if(t<WT.pull){const e=wout(t/WT.pull);s=1+(s0-1)*e;rot=-.06*rEnd*e}       // a beat of anticipation
     else{u=wcl((t-WT.pull)/dive);s=sAt(u);rot=rEnd*(-.06+1.06*wss(0,WT.rot,u))}
     const c=wss(0,WT.ctr,u),Ax=P.x+(W/2-P.x)*c,Ay=P.y+(H*.48-P.y)*c,l=lg(s);
     const vec=wss(vec0,vec1,l),open=wss(op0,op1,l),bgA=wss(.04,.3,u);
-    if(!opened&&l>=op0-.35&&bgA>=1){opened=true;onOpen()}
-    if(!opened){menu.style.transform=`translate(${Ax-P.x}px,${Ay-P.y}px) rotate(${rot}rad) scale(${s})`}
-    else{play.style.animation='none';play.style.transform=`scale(${.72+.28*wout(open)})`}
+    if(!covered&&bgA>=1){covered=true;cb.cover()}
+    if(!opened&&open>0){opened=true;cb.open()}
+    if(!covered){menu.style.transform=`translate(${Ax-P.x}px,${Ay-P.y}px) rotate(${rot}rad) scale(${s})`}
+    else play.style.transform=`scale(${.72+.28*wout(open)})`;
     x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
     if(bgA>0){x.globalAlpha=bgA;x.fillStyle='#0a0713';x.fillRect(0,0,W,H);x.globalAlpha=1}
     x.translate(Ax,Ay);x.rotate(rot);x.scale(s,s);x.translate(-P.x,-P.y);
@@ -538,8 +539,18 @@ function warpScene(type,onOpen){
     frame.info={s,win:Math.round(ch*s/W*100),rot:Math.round(rot/rEnd*100),vec:+vec.toFixed(2),open:+open.toFixed(2)};
     return t>=WT.pull+dive;
   }
-  function end(){cv.remove();menu.style.transform=menu.style.transformOrigin=menu.style.willChange='';img.style.visibility='';play.style.transform='';if(!opened){opened=true;onOpen()}}
+  function end(){cv.remove();menu.style.transform=menu.style.transformOrigin=menu.style.willChange='';img.style.visibility='';if(!covered){covered=true;cb.cover()}if(!opened){opened=true;cb.open()}play.style.transform=play.style.willChange='';
+    requestAnimationFrame(()=>{$('#glow').style.transition=$('#bg').style.transition=''})}
   return{frame,end};
+}
+// While the dive's canvas hides everything: show the game screen and switch the backdrop in one step,
+// so the phone does that work once, during the slow part of the zoom, not during the opening.
+function warpCover(){
+  const play=$('#play');play.style.willChange='transform';play.style.animation='none';play.style.transform='scale(.72)';
+  $('#glow').style.transition=$('#bg').style.transition='none';
+  S.holdGlow=false;view('play');glow(S.pendingGlow||S.chain.at(-1));
+  const h=$('#stage .hero');if(h)h.style.animation='fl3 4s ease-in-out .9s infinite'; // the dive is the card's entrance
+  void play.offsetHeight;
 }
 let warping=false;
 async function warpStart(type){
@@ -548,23 +559,24 @@ async function warpStart(type){
   if(calm()||!img||!img.getBoundingClientRect().width){start(type);return}
   try{await pool()}catch{start(type);return}
   warping=true;audio();warpPreload();
-  // load the first card's picture during the dive, so it's there when the frame opens
-  const n=peek(type),pre=document.createElement('div');pre.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
-  pre.innerHTML=art(n,'hero',n.type==='movie'?'w500':'h632');document.body.appendChild(pre);setTimeout(()=>pre.remove(),8000);
-  const sc=warpScene(type,()=>{start(type).then(()=>{const h=$('#stage .hero');if(h)h.style.animation='fl3 4s ease-in-out .9s infinite'}); // the dive is the card's entrance
-    voice(type==='movie'?523:659,0,.5,{v:.09});voice(type==='movie'?784:988,.05,.45,{v:.05})});
+  // Build the game screen now, hidden, before anything moves; hold back the background change.
+  S.holdGlow=true;S.pendingGlow=null;prep(type);render();
+  const cur=S.chain[0],pics=[...document.querySelectorAll('#stage img,#chain img')].map(i=>i.decode?i.decode().catch(()=>{}):0);
+  if(cur.img){const b=new Image();b.src=IMG+'w342'+cur.img;pics.push(b.decode?b.decode().catch(()=>{}):0)}
+  const sc=warpScene(type,{cover:()=>warpCover(),open:()=>{voice(type==='movie'?523:659,0,.5,{v:.09});voice(type==='movie'?784:988,.05,.45,{v:.05})}});
   noiseHit(WT.pull/1000,WT.keys.at(-1)[0]/1000*.7,180,2600,.16);voice(type==='movie'?196:233,WT.pull/1000,.8,{type:'sawtooth',v:.03,det:12,glide:1});
   // draw the first frame, then start the clock on the next one, so one-off setup work never shows up as a jump
   try{sc.frame(0);await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const t0=performance.now();(function f(){if(sc.frame(performance.now()-t0))res();else requestAnimationFrame(f)})()})))}
-  finally{sc.end();warping=false}
+  finally{sc.end();S.holdGlow=false;warping=false;S.t0=Date.now()} // the answer clock starts when the game is on screen
 }
 // For tuning: __warpScrub('movie', ms) draws one moment of the shot; __warpScrub() cleans up.
-let wDbg=null;window.__warpScrub=async(type,t)=>{if(type==null){wDbg&&wDbg.end();wDbg=null;return}await pool();warpPreload();await WIMG[type].decode().catch(()=>{});if(!wDbg)wDbg=warpScene(type,()=>start(type));wDbg.frame(t);return'ok'};
+let wDbg=null;window.__warpScrub=async(type,t)=>{if(type==null){wDbg&&wDbg.end();wDbg=null;return}await pool();warpPreload();await WIMG[type].decode().catch(()=>{});if(!wDbg){prep(type);render();wDbg=warpScene(type,{cover:warpCover,open:()=>{}})}wDbg.frame(t);return'ok'};
 async function start(type){loadC3D();
   try{await pool()}catch{toast('OFFLINE?','Could not load the game. Check your connection.');return}
-  S.startType=type;S.saved=false;S.pts=0;S.combo=0;S.hist=[];S.chain=[{...draw(type)}];
-  $('#stage').classList.remove('crash');$('#score').textContent='0';view('play');render();
+  prep(type);view('play');render();
 }
+function prep(type){S.startType=type;S.saved=false;S.pts=0;S.combo=0;S.hist=[];S.chain=[{...draw(type)}];
+  $('#stage').classList.remove('crash');$('#score').textContent='0'}
 function render(){
   const cur=S.chain.at(-1),links=linksOf(S.chain),rk=rankOf(links);glow(cur);S.t0=Date.now();
   $('#stage').innerHTML=`<div class="ask">${cur.type==='movie'?'NAME AN ACTOR IN':'NAME A MOVIE STARRING'}</div>${art(cur,'hero',cur.type==='movie'?'w500':'h632')}<h2>${esc(cur.name)}</h2><p>${esc(cur.type==='movie'?cur.sub:'')}</p>`;
