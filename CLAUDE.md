@@ -34,7 +34,7 @@ A movie/actor chain trivia game with a bold arcade look. Mobile-first, also work
 
 ## Scoring and design
 - 100 base + up to 100 speed bonus; answers under 8 s build a combo up to x5. Ranks: Extra, Bit Player, Supporting, Lead, Box Office, Auteur, Legend at 0, 2, 4, 7, 10, 15, 20 links.
-- Bungee font, neon pink/cyan/gold on dark purple, chunky press-down buttons, tilting hero card with the real poster/photo, input docked at the bottom, correct answers burst into film-strip pieces, gold stars and popcorn with a synth "win" jingle that rises in key with the combo, CUT! cutscene on game over, prefers-reduced-motion respected.
+- Bungee font, neon pink/cyan/gold on dark purple, chunky press-down buttons, tilting hero card with the real poster/photo, input docked at the bottom, correct answers burst into shaded 3D popcorn, faceted gold stars and film frames that fly at the player (perspective projection; sprites painted once) with a synth "win" jingle that rises in key with the combo, CUT! cutscene on game over, prefers-reduced-motion respected.
 
 ## Deploying
 - Front end: push to main; the Pages workflow publishes `public/`. Custom domain moviechaingame.com is set in the repo's Pages settings.
