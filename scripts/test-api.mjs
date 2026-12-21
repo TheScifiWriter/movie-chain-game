@@ -68,6 +68,21 @@ ok('TV show never counts', r.status !== 'match', r.status);
 r = await ans(matrix, 'keanu reeves', ['person:6384', 'movie:999']);
 ok('already-used answer is caught', r.status === 'used', r.status);
 
+// Numbered sequels: "Ice Age 2" means the second Ice Age film, whatever its title.
+const first = r => (r.options || [])[0]?.name || '';
+r = await game.answer({ cur: P(15757, 'Ray Romano'), chain: [], text: 'ice age 2' });
+ok('"ice age 2" offers Ice Age: The Meltdown', r.status === 'suggest' && first(r) === 'Ice Age: The Meltdown', r.status + ' ' + first(r));
+r = await game.answer({ cur: P(10980, 'Daniel Radcliffe'), chain: [], text: 'harry potter 3' });
+ok('"harry potter 3" offers Prisoner of Azkaban', first(r) === 'Harry Potter and the Prisoner of Azkaban', r.status + ' ' + first(r));
+r = await game.answer({ cur: P(8167, 'Paul Walker'), chain: [], text: 'fast and furious 7' });
+ok('"fast and furious 7" offers Furious 7', first(r) === 'Furious 7', r.status + ' ' + first(r));
+r = await game.answer({ cur: P(16483, 'Sylvester Stallone'), chain: [], text: 'rocky 2' });
+ok('"rocky 2" offers Rocky II', first(r) === 'Rocky II', r.status + ' ' + first(r));
+r = await game.answer({ cur: P(12898, 'Tim Allen'), chain: [], text: 'toy story two' });
+ok('"toy story two" offers Toy Story 2', first(r) === 'Toy Story 2', r.status + ' ' + first(r));
+r = await game.answer({ cur: P(1892, 'Matt Damon'), chain: [], text: 'Matrix' });
+ok('a title ending in x is not read as a Roman numeral', r.status === 'wrong', r.status);
+
 // No sequels: same-series movies can't sit either side of one actor; other series in a franchise can.
 r = await game.answer({ cur: P(15757, 'Ray Romano'), chain: ['movie:425', 'person:15757'], text: 'ice age the meltdown' });
 ok('sequel of the previous movie does not count', r.status === 'sequel' && r.of === 'Ice Age', r.status + ' ' + (r.of || ''));
