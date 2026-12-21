@@ -164,16 +164,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .c3 .board .row2>div{flex:1}.c3 .board .row2>div+div{border-left:2px solid rgba(246,243,255,.5);padding-left:12px}
 .c3 .board .row2 small{display:block;font-size:9px}
 .c3 .pin{position:absolute;left:2px;top:22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#ffc83d 45%,#8a5a00);transform:translateZ(10px);box-shadow:0 2px 4px rgba(0,0,0,.6)}
-/* Start transition: dive into a frame of the logo's film strip (pink = movie, cyan = actor). */
-#warp{position:fixed;inset:0;z-index:50;pointer-events:none;display:none;overflow:hidden;--c1:#ff3d81;--c2:#a3104f;--c3:#ffd0e2}
-#warp.person{--c1:#3de6ff;--c2:#0b6f8a;--c3:#d4fbff}#warp.on{display:block}
-#warp .wimg{position:absolute;will-change:transform}
-#warp .wash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,var(--c3),var(--c1) 35%,var(--c2) 100%)}
-#warp .wframe{position:absolute;inset:-3vmax;opacity:0;border:14vmin solid #14081f;border-radius:6vmin;box-shadow:inset 0 0 0 1.2vmin rgba(255,255,255,.18),inset 0 0 60px rgba(0,0,0,.6)}
-#warp .wframe i{position:absolute;top:-14vmin;bottom:-14vmin;width:5vmin;
-  background:repeating-linear-gradient(to bottom,transparent 0 3.2vmin,rgba(246,243,255,.95) 3.2vmin 7.4vmin,transparent 7.4vmin 10.6vmin);border-radius:1vmin;animation:wsprk .5s linear infinite}
-#warp .wframe i:first-child{left:-10vmin}#warp .wframe i:last-child{right:-10vmin}
-@keyframes wsprk{to{background-position:0 -10.6vmin}}
+#warp{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
 #c3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cut.three .c3w{visibility:hidden}#cut.three .cuttxt{animation-delay:.72s,1s}#cut .cuttxt{position:relative;z-index:1}#cut .tapskip{z-index:1}#cut.three.hit .c3w{animation:none}
 #cut.hit::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.85),rgba(255,77,94,.25) 35%,transparent 65%);animation:chit .35s ease-out forwards;pointer-events:none}@keyframes chit{to{opacity:0}}
@@ -190,7 +181,6 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
 </style></head>
 <body>
 <div id="bg"></div><div id="glow"></div><canvas id="fx"></canvas><div id="flash"></div><div id="toast" aria-live="polite"></div>
-<div id="warp" aria-hidden="true"><div class="wl"></div><div class="wash"></div><div class="wframe"><i></i><i></i></div></div>
 <div id="cut" onclick="finishOver()"><div class="c3w"><div class="c3" id="c3"></div></div><div class="cuttxt">CUT!</div><div class="tapskip">TAP TO SKIP</div></div>
 <noscript><p style="position:relative;z-index:3;text-align:center;padding:20px;color:#fff">The Movie Chain Game needs JavaScript to play. Turn it on and reload the page.</p></noscript>
 <div id="app">
@@ -423,43 +413,98 @@ function draw(type){
 // The 3D clapper module (and three.js) loads in the background once a game starts, never on the menu.
 let C3D=null,c3dLoading=false;
 function loadC3D(){if(c3dLoading||!window.WebGLRenderingContext)return;c3dLoading=true;import('./clapper3d.js').then(m=>{C3D=m}).catch(()=>{c3dLoading=false})}
-// Where to dive into the logo: the centre of a big pink frame (movie) or cyan frame (actor), as fractions of the image.
-const WARP_AT={movie:[.413,.43,-18],person:[.777,.467,22]};
+// Start transition: ONE continuous camera move into a frame of the logo's film strip (pink cell = movie,
+// cyan cell = actor). The menu, the logo, a crisp vector copy of the strip that takes over as it grows, and
+// the window that opens onto the game are all driven by one clock and one camera (warpScene().frame(t)),
+// so nothing ever moves on its own track.
+const WARP={ // cell centre, strip angle and window size as fractions of the logo (measured from logo.png)
+  movie:{cx:.3955,cy:.4358,ang:-4.1,w:.170,h:.107,hd:'warp-movie.png',hx:.2257,hy:.2656,hs:.3397,c:['#ff8fc0','#ef2c84','#a0124f']},
+  person:{cx:.7631,cy:.4828,ang:-38.8,w:.168,h:.118,hd:'warp-person.png',hx:.5933,hy:.3126,hs:.3397,c:['#b4fff8','#14e8de','#067a82']},
+};
+let WT={pull:170,keys:[[0],[300,.15],[620,.6],[820,1],[1150,2.4]],open:[.55,1],vec:[.36,.46],rot:.55,ctr:.5}; // timing knobs
+const WIMG={};
+function warpPreload(){for(const k in WARP)if(!WIMG[k]){const i=new Image();i.src=WARP[k].hd;WIMG[k]=i}}
+function peek(type){const L=POOL[type],byId=new Map(L.map(x=>[x.id,x])),k='cg_deck_'+type;
+  let d=ls.get(k,[]).filter(id=>byId.has(id));if(!d.length){d=deal(L);ls.set(k,d)}return byId.get(d[0])}
+const wcl=k=>k<0?0:k>1?1:k, wss=(a,b,k)=>{k=wcl((k-a)/(b-a));return k*k*(3-2*k)}, wout=k=>1-Math.pow(1-wcl(k),3);
+function wrr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fill()}
+// The film strip in cell coordinates: x runs along the strip, the centre cell's window is cw x ch.
+function warpStrip(x,cw,ch,L,c){
+  const bt=.027*L,dw=.0045*L,pitch=cw+dw,X=pitch*1.7,hw=.0145*L,hh=.0105*L,sp=pitch/4,A=x.globalAlpha;
+  const f=v=>1-wss(X*.5,X,Math.abs(v));                       // fade along the strip
+  const along=(col)=>{const q=x.createLinearGradient(-X,0,X,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.25,col);q.addColorStop(.75,col);q.addColorStop(1,'rgba(0,0,0,0)');return q};
+  x.fillStyle=along('#1a0e25');x.fillRect(-X,-ch/2-bt,2*X,ch+2*bt);
+  const gr=x.createLinearGradient(0,-ch/2,0,ch/2);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);
+  x.fillStyle=gr;for(let k=-1;k<=1;k++){x.globalAlpha=A*f(k*pitch);x.fillRect(k*pitch-cw/2,-ch/2,cw,ch)}
+  x.globalAlpha=A*.22;x.fillStyle='#fff';x.beginPath();x.moveTo(-cw/2,-ch*.02);x.lineTo(cw/2,-ch*.4);x.lineTo(cw/2,-ch*.3);x.lineTo(-cw/2,ch*.08);x.fill();
+  x.globalAlpha=A;x.fillStyle=along('rgba(255,255,255,.16)');x.fillRect(-X,-ch/2-bt,2*X,bt*.12);x.fillRect(-X,ch/2+bt*.88,2*X,bt*.12);
+  x.fillStyle='#f4eef9';const n=Math.ceil(X/sp);
+  for(let i=-n;i<=n;i++){x.globalAlpha=A*f(i*sp);for(const yy of[-ch/2-bt/2,ch/2+bt/2])wrr(x,i*sp-hw/2,yy-hh/2,hw,hh,hh*.3)}
+  x.globalAlpha=A;
+}
+// Smooth monotone curve through [time, size] keys (size in log space, flat at both ends), for pacing the zoom.
+function wkeys(K){
+  const n=K.length,X=K.map(k=>k[0]),Y=K.map(k=>Math.log(k[1])),d=[],m=[];
+  for(let i=0;i<n-1;i++)d.push((Y[i+1]-Y[i])/(X[i+1]-X[i]));
+  for(let i=0;i<n;i++)m.push(i==0||i==n-1?0:d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2);
+  for(let i=0;i<n-1;i++){const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const q=3/Math.sqrt(h);m[i]=q*a*d[i];m[i+1]=q*b*d[i]}}
+  return t=>{if(t<=X[0])return Y[0];if(t>=X[n-1])return Y[n-1];let i=0;while(t>X[i+1])i++;
+    const h=X[i+1]-X[i],u=(t-X[i])/h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*Y[i]+(u3-2*u2+u)*h*m[i]+(-2*u3+3*u2)*Y[i+1]+(u3-u2)*h*m[i+1]}}
+function wbez(a,b,c,d){return t=>{let lo=0,hi=1;for(let i=0;i<28;i++){const m=(lo+hi)/2,n=1-m;(3*m*n*n*a+3*m*m*n*c+m*m*m<t)?lo=m:hi=m}const m=(lo+hi)/2,n=1-m;return 3*m*n*n*b+3*m*m*n*d+m*m*m}}
+function warpScene(type,onOpen){
+  const g=WARP[type],img=$('#menu .mark'),r=img.getBoundingClientRect(),W=innerWidth,H=innerHeight,L=r.width,dpr=Math.min(2,devicePixelRatio||1);
+  const P={x:r.left+g.cx*L,y:r.top+g.cy*L},a=g.ang*Math.PI/180,cw=g.w*L,ch=g.h*L,tall=H>W*1.05;
+  // Turn the strip to run up a phone screen (across a wide one), whichever way is the shorter turn.
+  let rEnd=(tall?-Math.PI/2:0)-a;while(rEnd>Math.PI/2)rEnd-=Math.PI;while(rEnd<-Math.PI/2)rEnd+=Math.PI;
+  const cover=Math.max((tall?H:W)/cw,(tall?W:H)/ch)*1.06, s0=.93, K=WT.keys.map((k,i)=>i?k:[0,s0/cover]), dive=K.at(-1)[0];
+  const zf=wkeys(K),sAt=u=>cover*Math.exp(zf(u*dive));
+  const minD=Math.min(W,H),lg=Math.log;
+  const vec0=lg(WT.vec[0]*minD/ch),vec1=lg(WT.vec[1]*minD/ch),op0=lg(cover*WT.open[0]),op1=lg(cover*WT.open[1]);
+  const cv=document.createElement('canvas');cv.id='warp';cv.width=W*dpr;cv.height=H*dpr;document.body.appendChild(cv);
+  const x=cv.getContext('2d'),menu=$('#menu'),play=$('#play'),mr=menu.getBoundingClientRect(),hd=WIMG[type];
+  menu.style.transformOrigin=`${P.x-mr.left}px ${P.y-mr.top}px`;menu.style.willChange='transform';img.style.visibility='hidden';
+  let opened=false;
+  function frame(t){
+    let s,rot,u=0;
+    if(t<WT.pull){const e=wout(t/WT.pull);s=1+(s0-1)*e;rot=-.06*rEnd*e}       // a beat of anticipation
+    else{u=wcl((t-WT.pull)/dive);s=sAt(u);rot=rEnd*(-.06+1.06*wss(0,WT.rot,u))}
+    const c=wss(0,WT.ctr,u),Ax=P.x+(W/2-P.x)*c,Ay=P.y+(H*.48-P.y)*c,l=lg(s);
+    const vec=wss(vec0,vec1,l),open=wss(op0,op1,l),bgA=wss(.04,.3,u);
+    if(!opened&&l>=op0-.35&&bgA>=1){opened=true;onOpen()}
+    if(!opened){menu.style.transform=`translate(${Ax-P.x}px,${Ay-P.y}px) rotate(${rot}rad) scale(${s})`}
+    else{play.style.animation='none';play.style.transform=`scale(${.72+.28*wout(open)})`}
+    x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    if(bgA>0){x.globalAlpha=bgA;x.fillStyle='#0a0713';x.fillRect(0,0,W,H);x.globalAlpha=1}
+    x.translate(Ax,Ay);x.rotate(rot);x.scale(s,s);x.translate(-P.x,-P.y);
+    if(open<.6){x.drawImage(img,r.left,r.top,L,L);if(hd&&hd.complete&&hd.naturalWidth)x.drawImage(hd,r.left+g.hx*L,r.top+g.hy*L,g.hs*L,g.hs*L)}
+    x.translate(P.x,P.y);x.rotate(a);
+    if(vec>0){x.globalAlpha=vec;warpStrip(x,cw,ch,L,g.c);x.globalAlpha=1}
+    const glow=Math.sin(Math.PI*wcl(open*1.4))*.55;
+    if(glow>0){const q=x.createRadialGradient(0,0,0,0,0,cw*.6);q.addColorStop(0,'rgba(255,255,255,'+glow+')');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(-cw/2,-ch/2,cw,ch)}
+    if(open>0){x.globalCompositeOperation='destination-out';x.globalAlpha=open;x.fillStyle='#000';x.fillRect(-cw/2,-ch/2,cw,ch);x.globalCompositeOperation='source-over';x.globalAlpha=1}
+    frame.info={s,win:Math.round(ch*s/W*100),rot:Math.round(rot/rEnd*100),vec:+vec.toFixed(2),open:+open.toFixed(2)};
+    return t>=WT.pull+dive;
+  }
+  function end(){cv.remove();menu.style.transform=menu.style.transformOrigin=menu.style.willChange='';img.style.visibility='';play.style.transform=play.style.animation='';if(!opened){opened=true;onOpen()}}
+  return{frame,end};
+}
 let warping=false;
 async function warpStart(type){
   const img=$('#menu .mark');
   if(warping)return;
-  if(calm()||!img||!img.getBoundingClientRect().width||!Element.prototype.animate){start(type);return}
-  warping=true;audio();
-  try{
-    const w=$('#warp'),r=img.getBoundingClientRect(),[fx,fy,rot]=WARP_AT[type];
-    const px=r.left+r.width*fx,py=r.top+r.height*fy,dx=innerWidth/2-px,dy=innerHeight*.45-py;
-    const c=img.cloneNode();c.className='wimg';c.removeAttribute('width');c.removeAttribute('height');
-    c.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;transform-origin:${fx*100}% ${fy*100}%`;
-    w.querySelector('.wl').replaceChildren(c);w.className='on '+type;
-    noiseHit(0,.7,200,3200,.18);voice(type==='movie'?220:262,.05,.7,{type:'sawtooth',v:.035,det:14,glide:.5});
-    const menu=$('#menu');
-    menu.style.transformOrigin=`${px}px ${py}px`;
-    const A=[
-      c.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.6}px,${dy*.6}px) scale(6) rotate(${rot*.5}deg)`,offset:.55},{transform:`translate(${dx}px,${dy}px) scale(70) rotate(${rot}deg)`}],{duration:720,easing:'cubic-bezier(.55,0,.85,.4)',fill:'forwards'}),
-      menu.animate([{transform:'scale(1)',filter:'blur(0)',opacity:1},{transform:'scale(1.6)',filter:'blur(8px)',opacity:0}],{duration:600,easing:'ease-in',fill:'forwards'}),
-      w.querySelector('.wash').animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:720,fill:'forwards'}),
-      w.querySelector('.wframe').animate([{opacity:0,transform:'scale(.35)'},{opacity:0,transform:'scale(.35)',offset:.5},{opacity:1,transform:'scale(1)'}],{duration:720,easing:'ease-out',fill:'forwards'}),
-    ];
-    await A[0].finished;
-    await start(type);                     // the game is now behind the coloured frame
-    A[1].cancel();menu.style.transformOrigin='';
-    c.remove();
-    voice(type==='movie'?523:659,0,.35,{v:.1});
-    const B=[
-      w.querySelector('.wash').animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'}),
-      w.querySelector('.wframe').animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(2.6)'}],{duration:620,easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}),
-      $('#play').animate([{transform:'scale(.82)',filter:'blur(6px)'},{transform:'scale(1)',filter:'blur(0)'}],{duration:560,easing:'cubic-bezier(.2,.8,.3,1)'}),
-    ];
-    await B[1].finished;
-    B.concat(A).forEach(a=>a.cancel());
-  }finally{$('#warp').className='';warping=false}
+  if(calm()||!img||!img.getBoundingClientRect().width){start(type);return}
+  try{await pool()}catch{start(type);return}
+  warping=true;audio();warpPreload();
+  // load the first card's picture during the dive, so it's there when the frame opens
+  const n=peek(type),pre=document.createElement('div');pre.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  pre.innerHTML=art(n,'hero',n.type==='movie'?'w500':'h632');document.body.appendChild(pre);setTimeout(()=>pre.remove(),8000);
+  const sc=warpScene(type,()=>{start(type);voice(type==='movie'?523:659,0,.5,{v:.09});voice(type==='movie'?784:988,.05,.45,{v:.05})});
+  noiseHit(WT.pull/1000,WT.keys.at(-1)[0]/1000*.7,180,2600,.16);voice(type==='movie'?196:233,WT.pull/1000,.8,{type:'sawtooth',v:.03,det:12,glide:1});
+  try{await new Promise(res=>{const t0=performance.now();(function f(){if(sc.frame(performance.now()-t0))res();else requestAnimationFrame(f)})()})}
+  finally{sc.end();warping=false}
 }
+// For tuning: __warpScrub('movie', ms) draws one moment of the shot; __warpScrub() cleans up.
+let wDbg=null;window.__warpScrub=async(type,t)=>{if(type==null){wDbg&&wDbg.end();wDbg=null;return}await pool();warpPreload();await WIMG[type].decode().catch(()=>{});if(!wDbg)wDbg=warpScene(type,()=>start(type));wDbg.frame(t);return'ok'};
 async function start(type){loadC3D();
   try{await pool()}catch{toast('OFFLINE?','Could not load the game. Check your connection.');return}
   S.startType=type;S.saved=false;S.pts=0;S.combo=0;S.hist=[];S.chain=[{...draw(type)}];
@@ -631,4 +676,6 @@ function detail(i){
 function leave(){S.from==='lbpage'?showLB():S.from==='over'?view('over'):menu()}
 
 mute(ls.get('cg_mute',false));menu();pool().catch(()=>{});
+// warm up the start transition's high-res logo crops while the menu sits idle
+setTimeout(()=>{warpPreload();for(const k in WIMG)WIMG[k].decode().catch(()=>{})},1200);
 </script></body></html>
