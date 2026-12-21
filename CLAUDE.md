@@ -11,6 +11,8 @@ A movie/actor chain trivia game with a bold arcade look. Mobile-first, also work
 - `.github/workflows/pages.yml`: publishes `public/` to GitHub Pages on every push to main.
 - `public/pool.json`: the shuffled-deck pool of starting movies (500 most-voted films) and actors (top-billed in those films). Rebuild with `npm run pool`.
 - `scripts/test-api.mjs`: `npm test` checks the game rules below against live TMDB data. Run it after touching `lib/game.mjs`.
+- `design/`: sources for the icons and link-sharing image (`icon.svg`, `og.html`). `node design/render.mjs` renders `public/favicon.ico`, `icon-*.png`, `apple-touch-icon.png` and `og-image.jpg` with headless Edge/Chrome.
+- SEO lives in `public/index.html` (title, description, canonical, Open Graph/Twitter tags, JSON-LD WebSite/VideoGame/FAQPage) plus `robots.txt` and `sitemap.xml`. Keep the visible FAQ and the JSON-LD FAQ in step.
 - `cinema-game-mobile.html`: the older Claude-artifact version (design reference only; it judges answers with Claude, not TMDB).
 
 ## API
@@ -22,6 +24,7 @@ A movie/actor chain trivia game with a bold arcade look. Mobile-first, also work
 - Two modes: start with a movie (player names an actor in it) or start with an actor (player names one of their movies).
 - The GAME continues the chain: after a correct answer it picks a well-known item connected to the player's answer. Score counts the player's answers. Back undoes the player's last answer AND the game's follow-up, and removes its points.
 - Never repeat anything already in the chain. Never offer a chain item as a hint.
+- No sequels: two movies in the same TMDB collection (`belongs_to_collection`) can't sit either side of one actor (Ice Age -> Ray Romano -> Ice Age 2 gets status `sequel`, a retry, not a loss). Different series in one franchise are fine (Thor -> Iron Man). The game's follow-ups and hints skip same-series films, and the leaderboard rejects such links.
 - Movies only: genre ids 10770 (TV movie) and 99 (documentary) are filtered out; archive-footage credits don't count.
 - Wrong answer ends the game. A near-miss spelling gets "Did you mean…" with up to 5 choices; they come from TMDB search plus lib/names.mjs, ranked by fame, never from the connected list. A first name or surname alone gets no choices for actors. Subtitles and franchise names ("Endgame", "Harry Potter") offer the full titles, and confirming runs the real check, so a misspelling can never make a wrong answer right. If the typed text exactly matches an obscure person/film but a far more famous near-match exists ("jamie fox"), ask instead of ending.
 - Capitalization, punctuation, accents, a missing leading "The" and a typed year are never errors. Name changes are accepted (TMDB also_known_as). Any cast role counts, including voice and small roles.

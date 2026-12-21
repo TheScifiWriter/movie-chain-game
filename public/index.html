@@ -1,13 +1,27 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Movie Chain Game</title>
-<meta name="description" content="Chain actors to movies and movies to actors. Stay quick for combos. One wrong answer and it's over.">
+<title>The Movie Chain Game: Free Movie &amp; Actor Trivia</title>
+<meta name="description" content="Name an actor in the movie, then a film they starred in. How long can you keep the chain alive? Free movie trivia with combos and a global leaderboard.">
+<meta name="keywords" content="movie chain game, movie trivia game, actor game, movie actor game, movie connections game, film trivia, movie quiz, six degrees of Kevin Bacon, cinema trivia, movie game online, free movie game, actor quiz">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://moviechaingame.com/">
 <meta name="theme-color" content="#0a0713">
-<meta property="og:title" content="The Movie Chain Game"><meta property="og:description" content="How long can you keep the chain alive? Link actors to movies, build combos, top the leaderboard.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://moviechaingame.com/">
+<meta name="application-name" content="Movie Chain"><meta name="apple-mobile-web-app-title" content="Movie Chain">
+<meta property="og:type" content="website"><meta property="og:site_name" content="The Movie Chain Game"><meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://moviechaingame.com/">
+<meta property="og:title" content="The Movie Chain Game 🎬 How long can you keep the chain alive?">
+<meta property="og:description" content="Name an actor. Name their movie. Build combos, beat your friends and top the leaderboard. Free, no sign-up.">
+<meta property="og:image" content="https://moviechaingame.com/og-image.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Movie Chain Game: Name an actor. Name their movie. How long can you keep the chain alive?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Movie Chain Game 🎬 How long can you keep the chain alive?">
+<meta name="twitter:description" content="Name an actor. Name their movie. Build combos and top the leaderboard. Free, no sign-up.">
+<meta name="twitter:image" content="https://moviechaingame.com/og-image.jpg"><meta name="twitter:image:alt" content="The Movie Chain Game">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://moviechaingame.com/#website","name":"The Movie Chain Game","alternateName":["Movie Chain Game","Movie Chain"],"url":"https://moviechaingame.com/","inLanguage":"en"},{"@type":["VideoGame","WebApplication"],"@id":"https://moviechaingame.com/#game","name":"The Movie Chain Game","url":"https://moviechaingame.com/","image":"https://moviechaingame.com/og-image.jpg","description":"A free movie trivia game: link actors to the movies they starred in and keep the chain alive. Speed combos, ranks and a global leaderboard.","genre":["Trivia","Quiz","Word game"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","playMode":"SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"inLanguage":"en"},{"@type":"FAQPage","@id":"https://moviechaingame.com/#faq","mainEntity":[{"@type":"Question","name":"How do you play The Movie Chain Game?","acceptedAnswer":{"@type":"Answer","text":"You get a movie or an actor. If it's a movie, name an actor who was in it. If it's an actor, name a movie they starred in. The game then answers with a new movie or actor linked to yours, and you keep the chain going. One wrong answer ends the run."}},{"@type":"Question","name":"Is it like Six Degrees of Kevin Bacon?","acceptedAnswer":{"@type":"Answer","text":"It's the same spirit: every movie is connected through its cast. Instead of finding the shortest path, you build the longest chain you can, one actor and one movie at a time, as fast as you can."}},{"@type":"Question","name":"Is the Movie Chain Game free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It's free to play in any browser on your phone, tablet or computer. No download, no sign-up and no ads."}},{"@type":"Question","name":"What counts as a correct answer?","acceptedAnswer":{"@type":"Answer","text":"Any credited movie role counts, including small parts, cameos and voice roles in animated films. TV shows and documentaries don't count. Spelling, capitals and a missing \"The\" never cost you: typos get a \"Did you mean…\" prompt."}},{"@type":"Question","name":"Do sequels count?","acceptedAnswer":{"@type":"Answer","text":"Not back to back. You can't link a movie to another film in the same series, like Ice Age to Ice Age 2. Different series in a shared franchise are fine, so Thor to Iron Man works."}},{"@type":"Question","name":"How does scoring work?","acceptedAnswer":{"@type":"Answer","text":"Every link is worth 100 points plus a speed bonus of up to 100. Answer within 8 seconds to build a combo up to x5 that multiplies your points. Climb the ranks from Extra to Legend and save your best run to the global leaderboard."}}]}]}</script>
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -49,6 +63,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .lb h3{font-family:var(--disp);font-size:12px;letter-spacing:.2em;color:var(--mut);font-weight:400;margin-bottom:6px}
 .lb li{list-style:none;display:flex;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);align-items:center}.lb li:first-of-type{border:0}
 .rk{width:26px;color:var(--gold);font-family:var(--disp);text-align:center}.nm{flex:1;min-width:0}.nm small{color:var(--mut);display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc{font-family:var(--disp);color:var(--gold)}.empty{color:var(--mut);font-size:14px}
+.about{width:100%;text-align:left;margin-top:8px}
+.about h2{font-family:var(--disp);font-weight:400;font-size:18px;letter-spacing:.06em;color:var(--gold);margin:18px 0 8px;text-align:center}
+.about p,.about li{color:var(--mut);font-size:14px;line-height:1.55}.about b{color:var(--ink)}
+.about ol{padding-left:22px;display:grid;gap:6px}
+.about details{border-top:1px solid rgba(255,255,255,.1);padding:12px 2px}.about details:last-of-type{border-bottom:1px solid rgba(255,255,255,.1)}
+.about summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.about summary::-webkit-details-marker{display:none}.about summary::after{content:"+";color:var(--cy);font-family:var(--disp)}
+.about details[open] summary::after{content:"–"}.about details p{margin-top:8px}
 .ftr{color:var(--mut);font-size:11px;opacity:.75;display:flex;align-items:center;gap:8px;justify-content:center;max-width:360px;text-align:left}
 .ftr img{height:12px;flex:none}
 /* play */
@@ -136,6 +158,7 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
 <body>
 <div id="bg"></div><div id="glow"></div><canvas id="fx"></canvas><div id="flash"></div><div id="toast" aria-live="polite"></div>
 <div id="cut" onclick="finishOver()"><div class="clap"><div class="arm"></div><div class="cb"><small>THE MOVIE CHAIN</small><span id="cs"></span></div></div><div class="cuttxt">CUT!</div><div class="tapskip">TAP TO SKIP</div></div>
+<noscript><p style="position:relative;z-index:3;text-align:center;padding:20px;color:#fff">The Movie Chain Game needs JavaScript to play. Turn it on and reload the page.</p></noscript>
 <div id="app">
  <section class="view on" id="menu">
   <h1 class="logo">THE MOVIE<br>CHAIN<span>GAME</span></h1>
@@ -146,6 +169,22 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
    <button class="tile a" onclick="start('person')"><i>⭐</i><div><b>Start with an actor</b><small>Name one of their films</small></div></button>
   </div>
   <div class="lb"><h3>LEADERBOARD <button class="seeall" onclick="showLB()">SEE ALL ›</button></h3><ol id="lb0"><div class="empty">Loading…</div></ol></div>
+  <section class="about" aria-label="About the game">
+   <h2>HOW TO PLAY</h2>
+   <ol>
+    <li>Get a <b>movie</b> or an <b>actor</b> to start your chain.</li>
+    <li>Movie? Name an <b>actor who was in it</b>. Actor? Name a <b>movie they starred in</b>.</li>
+    <li>The game links a new movie or actor to your answer. Keep the chain alive as long as you can. <b>One wrong answer ends the run.</b></li>
+   </ol>
+   <p style="margin-top:10px">A free movie trivia game for film buffs, in the spirit of Six Degrees of Kevin Bacon. Play on your phone or computer, answer fast to build combos, and see how your movie knowledge stacks up on the global leaderboard.</p>
+   <h2>FAQ</h2>
+   <details><summary>How do you play The Movie Chain Game?</summary><p>You get a movie or an actor. If it’s a movie, name an actor who was in it. If it’s an actor, name a movie they starred in. The game then answers with a new movie or actor linked to yours, and you keep the chain going. One wrong answer ends the run.</p></details>
+   <details><summary>Is it like Six Degrees of Kevin Bacon?</summary><p>It’s the same spirit: every movie is connected through its cast. Instead of finding the shortest path, you build the longest chain you can, one actor and one movie at a time, as fast as you can.</p></details>
+   <details><summary>Is the Movie Chain Game free?</summary><p>Yes. It’s free to play in any browser on your phone, tablet or computer. No download, no sign-up and no ads.</p></details>
+   <details><summary>What counts as a correct answer?</summary><p>Any credited movie role counts, including small parts, cameos and voice roles in animated films. TV shows and documentaries don’t count. Spelling, capitals and a missing “The” never cost you: typos get a “Did you mean…” prompt.</p></details>
+   <details><summary>Do sequels count?</summary><p>Not back to back. You can’t link a movie to another film in the same series, like Ice Age to Ice Age 2. Different series in a shared franchise are fine, so Thor to Iron Man works.</p></details>
+   <details><summary>How does scoring work?</summary><p>Every link is worth 100 points plus a speed bonus of up to 100. Answer within 8 seconds to build a combo up to x5 that multiplies your points. Climb the ranks from Extra to Legend and save your best run to the global leaderboard.</p></details>
+  </section>
   <p class="ftr"><span>Movie data and images from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" style="color:var(--cy)">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span></p>
  </section>
 
@@ -284,6 +323,7 @@ async function submit(pick){
     else if(r.status==='suggest'){S.opts=r.options;shake();msg(`Did you mean…<div class="sugg">${r.options.map((o,i)=>`<button onclick="yes(${i})">${art(o,'','w92')}<span>${esc(o.name)}<small>${o.type==='movie'?esc(o.sub||'Movie'):'Actor'}</small></span></button>`).join('')}<button class="no" onclick="S.opts=[];msg('');$('#in').focus()">None of these</button></div>`,true)}
     else if(r.status==='wrong')over(r.typed||pick?.name||text,cur,r.hints||[]);
     else if(r.status==='used'){shake();msg(`${esc(r.item.name)} is already in your chain. Try another.`)}
+    else if(r.status==='sequel'){shake();msg(`<b>${esc(r.item.name)}</b> is in the same series as <b>${esc(r.of)}</b>. Sequels don’t count, try another film.`)}
     else{shake();msg(`Couldn’t find a ${want} called “${esc(text)}”. ${want==='actor'?'Check the spelling and use their full name.':'Check the spelling.'}`)}
   }catch(e){msg(e.status===429?'Easy there. Wait a moment and try again.':'Connection problem. Tap GO to try again.')}
   finally{busy(false)}

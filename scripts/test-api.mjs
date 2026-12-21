@@ -68,6 +68,24 @@ ok('TV show never counts', r.status !== 'match', r.status);
 r = await ans(matrix, 'keanu reeves', ['person:6384', 'movie:999']);
 ok('already-used answer is caught', r.status === 'used', r.status);
 
+// No sequels: same-series movies can't sit either side of one actor; other series in a franchise can.
+r = await game.answer({ cur: P(15757, 'Ray Romano'), chain: ['movie:425', 'person:15757'], text: 'ice age the meltdown' });
+ok('sequel of the previous movie does not count', r.status === 'sequel' && r.of === 'Ice Age', r.status + ' ' + (r.of || ''));
+r = await game.answer({ cur: P(3223, 'Robert Downey Jr.'), chain: ['movie:1726', 'person:3223'], text: 'Iron Man 3' });
+ok('...even a later film in the series', r.status === 'sequel', r.status);
+r = await game.answer({ cur: P(9048, 'Clark Gregg'), chain: ['movie:10195', 'person:9048'], text: 'Iron Man' });
+ok('another series in the same franchise is fine (Thor -> Iron Man)', r.status === 'match', r.status);
+r = await game.answer({ cur: P(3223, 'Robert Downey Jr.'), chain: ['movie:1726', 'person:3223'], text: 'The Avengers' });
+ok('Iron Man -> The Avengers is fine', r.status === 'match', r.status);
+let seq = 0;
+for (let i = 0; i < 8; i++) {
+  r = await game.answer({ cur: M(1726, 'Iron Man'), chain: ['movie:1726'], text: 'Robert Downey Jr.' });
+  if (/^Iron Man/.test(r.next?.name || '')) seq++;
+}
+ok('the game never picks a sequel of the current movie', seq === 0, seq + ' sequel picks');
+r = await submitScore(game, { keys: async () => [], put: async () => {} }, { name: 'x', score: 300, chain: ['movie:425', 'person:15757', 'movie:950'] });
+ok('leaderboard rejects a chain with a sequel link', r.status === 400);
+
 // Follow-up never repeats the chain.
 let bad = 0;
 for (let i = 0; i < 6; i++) {

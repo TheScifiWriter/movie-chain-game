@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@600;700&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1200px;height:630px;overflow:hidden}
+body{background:#0a0713;color:#f6f3ff;font-family:Inter,sans-serif;position:relative}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 28% 40%,rgba(196,40,160,.75),transparent 55%),radial-gradient(circle at 92% 95%,rgba(61,230,255,.35),transparent 45%),radial-gradient(circle at 80% 10%,rgba(255,200,61,.18),transparent 40%)}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px)}
+.left{position:absolute;left:70px;top:70px;width:600px}
+.logo{font-family:Bungee;font-size:92px;line-height:.92;transform:rotate(-3deg);transform-origin:left;text-shadow:0 6px 0 #6b1a4a,0 12px 0 #2a0f3a,0 0 50px rgba(255,61,129,.7)}
+.logo span{display:block;color:#ffc83d;font-size:60px;letter-spacing:.14em;text-shadow:0 4px 0 #8a5a00,0 0 40px rgba(255,200,61,.6)}
+.tag{margin-top:38px;font-size:31px;font-weight:700;line-height:1.25;color:#e9e4ff}
+.tag b{color:#3de6ff}
+.url{position:absolute;left:70px;bottom:54px;font-family:Bungee;font-size:26px;letter-spacing:.06em;color:#ffc83d;display:flex;align-items:center;gap:14px}
+.url i{font-style:normal;background:#ffc83d;color:#2b1a00;font-size:17px;padding:8px 16px;border-radius:12px;box-shadow:0 5px 0 #b57f00}
+.chain{position:absolute;right:58px;top:52px;width:430px;height:530px}
+.card{position:absolute;display:grid;place-items:center;border:4px solid rgba(255,255,255,.9);font-size:64px;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.4),transparent 38%,transparent 70%,rgba(255,255,255,.12))}
+.m{width:150px;height:225px;border-radius:20px}
+.p{width:150px;height:150px;border-radius:50%}
+.c1{left:10px;top:20px;background:linear-gradient(155deg,#ff3d81,#5a0c3a);box-shadow:0 0 0 4px #c21d61,0 8px 0 4px #4a0b2e,0 0 50px rgba(255,61,129,.6);transform:rotate(-8deg)}
+.c2{left:240px;top:70px;background:linear-gradient(155deg,#3de6ff,#0b3f63);box-shadow:0 0 0 4px #1aa9c9,0 8px 0 4px #08324a,0 0 50px rgba(61,230,255,.55);transform:rotate(6deg)}
+.c3{left:40px;top:300px;background:linear-gradient(155deg,#ffc83d,#6b3d00);box-shadow:0 0 0 4px #c99200,0 8px 0 4px #4a2c00,0 0 50px rgba(255,200,61,.55);transform:rotate(5deg)}
+.c4{left:255px;top:315px;background:linear-gradient(155deg,#a35cff,#2c0b5c);box-shadow:0 0 0 4px #7a3ad6,0 8px 0 4px #22084a,0 0 50px rgba(163,92,255,.55);transform:rotate(-6deg)}
+svg.links{position:absolute;inset:0;overflow:visible}
+.combo{position:absolute;right:70px;top:268px;font-family:Bungee;font-size:30px;color:#ffc83d;text-shadow:0 0 22px #ff7a00,0 3px 0 #6b3d00;transform:rotate(-8deg);z-index:3}
+.boom{position:absolute;right:250px;bottom:60px;font-family:Bungee;font-size:42px;color:#3dff9a;text-shadow:0 4px 0 #0a5a30,0 0 30px rgba(61,255,154,.7);transform:rotate(-6deg)}
+</style></head><body>
+<div class="glow"></div><div class="scan"></div>
+<div class="left">
+  <div class="logo">THE MOVIE<br>CHAIN<span>GAME</span></div>
+  <div class="tag">Name an actor. Name their movie.<br><b>How long can you keep the chain alive?</b></div>
+</div>
+<div class="url"><i>PLAY FREE</i>MOVIECHAINGAME.COM</div>
+<div class="chain">
+  <svg class="links" viewBox="0 0 430 530"><g fill="none" stroke-linecap="round" stroke-width="10" stroke-dasharray="2 22">
+    <path d="M150 120 C 210 120, 230 150, 255 150" stroke="#f6f3ff"/>
+    <path d="M300 225 C 290 290, 200 300, 170 330" stroke="#f6f3ff"/>
+    <path d="M180 420 C 220 420, 240 395, 262 390" stroke="#f6f3ff"/>
+  </g></svg>
+  <div class="card m c1">🎬</div>
+  <div class="card p c2">⭐</div>
+  <div class="card m c3">🍿</div>
+  <div class="card p c4">🎭</div>
+  <div class="combo">🔥 COMBO x5</div>
+</div>
+<div class="boom">BOOM!</div>
+</body></html>
