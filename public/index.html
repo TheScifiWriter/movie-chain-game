@@ -182,7 +182,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .lrow{cursor:pointer}.lrow:active{opacity:.6}.chev{color:var(--mut);font-size:22px}
 .dhead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}.dn{font-family:var(--disp);font-size:24px}.eyebrow2{font-family:var(--disp);color:var(--gold);letter-spacing:.2em}.big.sm{font-size:56px}
 .steps{padding:6px 4px 30px}.step{display:flex;gap:14px;align-items:center;position:relative;padding:8px 0;animation:in .5s both}
-.step:not(:last-child)::after{content:"";position:absolute;left:25px;top:calc(100% - 8px);height:16px;width:3px;border-radius:3px;background:linear-gradient(var(--pink),var(--cy))}
+.step{--c:var(--pink)}.step.p{--c:var(--cy)}
+.step:not(:last-child)::after{content:"";position:absolute;left:25px;top:calc(100% - 8px);height:16px;width:3px;border-radius:3px;background:linear-gradient(var(--c),var(--n,var(--c)))}
+.step.to-m{--n:var(--pink)}.step.to-p{--n:var(--cy)}.step.to-x{--n:var(--bad)}
+.sa{position:relative;flex:none}.step .sa .art{box-shadow:0 0 0 2px var(--c),0 0 14px color-mix(in srgb,var(--c) 45%,transparent);border-color:transparent}
+.sa .you{position:absolute;top:-5px;right:-6px;z-index:2;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;font-size:10px;background:var(--gold);color:#3a2500;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.xcap{width:54px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:24px;color:var(--bad);text-shadow:0 0 14px var(--bad);
+  background:repeating-linear-gradient(-45deg,#3a0c18 0 7px,#2a0812 7px 14px);box-shadow:0 0 0 2px var(--bad),0 0 14px rgba(255,77,94,.45)}
+.step.cut .si b{color:#ffb3bb}.badge.x{background:var(--bad);color:#fff}
 .step .art{height:auto;width:54px;border-width:2px;animation:none;flex:none}.step .art.round{width:54px;height:auto}.step .art span{font-size:18px;text-shadow:none}
 .si{text-align:left}.si b{font-family:var(--disp);font-weight:400;font-size:17px;display:block;line-height:1.15}.si small{color:var(--mut)}
 .badge{font-family:var(--disp);font-size:10px;letter-spacing:.14em;padding:2px 8px;border-radius:8px;display:inline-block;margin-bottom:3px;color:#1b1030}.badge.st{background:var(--gold)}.badge.you{background:var(--grn)}.badge.game{background:var(--cy)}
@@ -750,7 +757,8 @@ function detail(i){
   view('detail');
   const d=e.t?new Date(e.t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
   $('#dh').innerHTML=`<div class="eyebrow2">#${i+1}</div><div class="dn">${esc(e.name)}</div><div class="big sm">${e.score}</div><div class="lk">${e.links} link${e.links===1?"":"s"} · ${rankOf(e.links).name.toUpperCase()}${d?' · '+d:''}</div>`;
-  $('#steps').innerHTML=(e.chain||[]).map((n,j)=>`<div class="step" style="animation-delay:${Math.min(j,30)*60}ms">${art(n)}<div class="si"><span class="badge ${j?j%2?'you':'game':'st'}">${j?j%2?'YOU':'GAME':'START'}</span><b>${esc(n.name)}</b><small>${n.type==='movie'?'🎞️ Movie'+(n.sub?' · '+esc(n.sub):''):'⭐ Actor'}</small></div></div>`).join('');
+  const ch=e.chain||[];
+  $('#steps').innerHTML=ch.map((n,j)=>`<div class="step ${n.type==='person'?'p':'m'} to-${ch[j+1]?(ch[j+1].type==='person'?'p':'m'):'x'}" style="animation-delay:${Math.min(j,30)*60}ms"><div class="sa">${art(n)}${j%2?'<b class="you" title="Their answer">★</b>':''}</div><div class="si"><span class="badge ${j?j%2?'you':'game':'st'}">${j?j%2?'YOU':'GAME':'START'}</span><b>${esc(n.name)}</b><small>${n.type==='movie'?'🎞️ Movie'+(n.sub?' · '+esc(n.sub):''):'⭐ Actor'}</small></div></div>`).join('')+(ch.length?`<div class="step cut" style="animation-delay:${Math.min(ch.length,30)*60}ms"><div class="sa"><div class="xcap">✕</div></div><div class="si"><span class="badge x">CUT!</span><b>End of the run</b></div></div>`:'');
 }
 function leave(){S.from==='lbpage'?showLB():S.from==='over'?view('over'):menu()}
 
