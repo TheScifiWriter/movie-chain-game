@@ -396,12 +396,17 @@ async function api(path,body){
 
 // ---- start deck: shuffled, no repeats until the pool runs out ----
 let POOL=null;
-async function pool(){if(!POOL){const r=await fetch('pool.json');if(!r.ok)throw 0;POOL=await r.json()}return POOL}
+async function pool(){if(!POOL){const r=await fetch('pool.json');if(!r.ok)throw 0;POOL=await r.json();
+  // A rebuilt pool starts everyone on a fresh deck (so new decks deal big names first straight away).
+  if(ls.get('cg_deck_built','')!==POOL.built){ls.set('cg_deck_person',[]);ls.set('cg_deck_movie',[]);ls.set('cg_deck_built',POOL.built)}}return POOL}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// pool.json lists starts best-known first. Deal biggest names first, but loosely: each card's place is its
+// fame rank plus a random nudge of up to a quarter of the deck, so early games are big names in no fixed order.
+function deal(L){return L.map((x,i)=>[x.id,i/L.length+Math.random()*.25]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
 function draw(type){
   const L=POOL[type],byId=new Map(L.map(x=>[x.id,x])),k='cg_deck_'+type;
   let d=ls.get(k,[]).filter(id=>byId.has(id));
-  if(!d.length)d=shuffle(L.map(x=>x.id));
+  if(!d.length)d=deal(L);
   const id=d.shift();ls.set(k,d);return byId.get(id);
 }
 // The 3D clapper module (and three.js) loads in the background once a game starts, never on the menu.
