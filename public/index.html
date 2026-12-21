@@ -502,7 +502,7 @@ function warpStrip(o,cw,ch,L,c,kp,bf=.027){
   o.fillStyle='#f4eef9';const m=Math.ceil(X/sp);
   for(let i=-m;i<=m;i++)for(const yy of[-ch/2-bt/2,ch/2+bt/2]){const[px,py,th]=at(i*sp,yy);o.save();o.translate(px,py);o.rotate(th);wrr(o,-hw/2,-hh/2,hw,hh,hh*.3);o.restore()}
   // fade both ends along the strip
-  let fm;if(R){const w=X/R/(2*Math.PI);fm=o.createConicGradient(-Math.PI*1.5,0,R);
+  let fm;if(R&&o.createConicGradient){const w=X/R/(2*Math.PI);fm=o.createConicGradient(-Math.PI*1.5,0,R);
     fm.addColorStop(0,'rgba(0,0,0,0)');fm.addColorStop(.5-w,'rgba(0,0,0,0)');fm.addColorStop(.5-w*.5,'#000');fm.addColorStop(.5+w*.5,'#000');fm.addColorStop(.5+w,'rgba(0,0,0,0)');fm.addColorStop(1,'rgba(0,0,0,0)')}
   else{fm=o.createLinearGradient(-X,0,X,0);fm.addColorStop(0,'rgba(0,0,0,0)');fm.addColorStop(.25,'#000');fm.addColorStop(.75,'#000');fm.addColorStop(1,'rgba(0,0,0,0)')}
   o.globalCompositeOperation='destination-in';o.fillStyle=fm;o.fillRect(-3*X,-3*X-R,6*X,6*X+2*R);o.globalCompositeOperation='source-over';
@@ -585,7 +585,7 @@ async function warpStart(type){
   const sc=warpScene(type,{cover:()=>warpCover(),open:()=>{voice(type==='movie'?523:659,0,.5,{v:.09});voice(type==='movie'?784:988,.05,.45,{v:.05})}});
   noiseHit(WT.pull/1000,WT.keys.at(-1)[0]/1000*.7,180,2600,.16);voice(type==='movie'?196:233,WT.pull/1000,.8,{type:'sawtooth',v:.03,det:12,glide:1});
   // draw the first frame, then start the clock on the next one, so one-off setup work never shows up as a jump
-  try{sc.frame(0);await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const t0=performance.now();(function f(){if(sc.frame(performance.now()-t0))res();else requestAnimationFrame(f)})()})))}
+  try{sc.frame(0);await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const t0=performance.now();(function f(){let done=true;try{done=sc.frame(performance.now()-t0)}catch(e){console.error(e)}if(done)res();else requestAnimationFrame(f)})()})))}
   finally{sc.end();S.holdGlow=false;warping=false;S.t0=Date.now()} // the answer clock starts when the game is on screen
 }
 // For tuning: __warpScrub('movie', ms) draws one moment of the shot; __warpScrub() cleans up.
