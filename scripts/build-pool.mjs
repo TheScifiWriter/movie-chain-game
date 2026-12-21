@@ -53,9 +53,9 @@ for (const [mid, c] of castOf) for (const p of c) {
   dictPeople.set(p.id, d);
 }
 for (const d of dictPeople.values()) d[4] = Math.round(d[4]);
-// Starting actors: the 700 best-known faces, best first (the game deals from the top of this list first), ranked by a blend of star power (big films they led)
+// Starting actors: the 650 best-known faces, best first (the game deals from the top of this list first), ranked by a blend of star power (big films they led)
 // and TMDB popularity (who people know right now). Either one alone lets odd names through.
-const ACTORS = 700;
+const ACTORS = 650;
 const withPhoto = [...dictPeople.values()].filter(d => d[2]);
 const rankBy = i => new Map([...withPhoto].sort((x, y) => y[i] - x[i]).map((d, k) => [d[0], k]));
 const rStar = rankBy(4), rPop = rankBy(3);
