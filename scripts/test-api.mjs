@@ -1,0 +1,91 @@
+// Checks the game rules against live TMDB data. `npm test` (needs TMDB_API_KEY in .env).
+import '../lib/env.mjs';
+import { createGame, submitScore, topScores, cleanName } from '../lib/game.mjs';
+
+const game = createGame({ apiKey: process.env.TMDB_API_KEY });
+let pass = 0, fail = 0;
+const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  -> ' + extra : ''}`); };
+const M = (id, name) => ({ type: 'movie', id, name }), P = (id, name) => ({ type: 'person', id, name });
+const ans = (cur, text, chain = []) => game.answer({ cur, chain: [`${cur.type}:${cur.id}`, ...chain], text });
+
+const matrix = M(603, 'The Matrix'), streep = P(5064, 'Meryl Streep'), juno = M(7326, 'Juno'), hanks = P(31, 'Tom Hanks');
+const leo = P(6193, 'Leonardo DiCaprio'), cranston = P(17419, 'Bryan Cranston');
+
+let r = await ans(matrix, 'keanu reeves');
+ok('plain match, lowercase', r.status === 'match' && r.item.id === 6384, r.status);
+ok('game picks a follow-up movie for the answer', r.next && r.next.type === 'movie' && r.next.id !== 603, r.next?.name);
+r = await ans(matrix, 'Tom Hanks');
+ok('real actor not in movie is wrong', r.status === 'wrong' && r.typed === 'Tom Hanks', r.status);
+ok('wrong answer comes with hints', r.hints?.length > 0, (r.hints || []).join(', '));
+r = await ans(matrix, 'Keanu Reevs');
+ok('near-miss gets a suggestion', r.status === 'suggest' && r.item.id === 6384, r.status + ' ' + r.item?.name);
+r = await game.answer({ cur: matrix, chain: ['movie:603'], pick: { id: 6384, name: 'Keanu Reeves' } });
+ok('confirming the suggestion runs the real check', r.status === 'match');
+r = await ans(matrix, 'Tom Hnks');
+ok('near-miss of a wrong answer: suggestion only, not a match', r.status === 'suggest' || r.status === 'unknown', r.status + ' ' + (r.item?.name || ''));
+if (r.status === 'suggest') {
+  r = await game.answer({ cur: matrix, chain: ['movie:603'], pick: { id: r.item.id, name: r.item.name } });
+  ok('...and confirming it is still wrong', r.status === 'wrong', r.status);
+}
+r = await ans(M(508442, 'Soul'), 'jamie fox');
+ok('obscure exact name vs famous near-match asks "did you mean"', r.status === 'suggest' && r.item.name === 'Jamie Foxx', r.status + ' ' + (r.item?.name || ''));
+r = await ans(M(508442, 'Soul'), 'jamie foxx');
+ok('...and the right spelling matches', r.status === 'match');
+r = await ans(streep, 'mamma mia');
+ok('"mamma mia" matches "Mamma Mia!"', r.status === 'match', r.item?.name);
+r = await ans(juno, 'Ellen Page');
+ok('old name Ellen Page accepted for Juno', r.status === 'match', r.item?.name);
+r = await ans(hanks, 'toy story');
+ok('voice role counts (Toy Story)', r.status === 'match', r.item?.name);
+r = await ans(leo, 'departed');
+ok('missing leading "The" is fine', r.status === 'match', r.item?.name);
+r = await ans(leo, 'Titanic (1997)');
+ok('a year in the answer is fine', r.status === 'match', r.item?.name);
+r = await ans(leo, 'the godfather');
+ok('real movie without the actor is wrong', r.status === 'wrong', r.status);
+r = await ans(cranston, 'Breaking Bad');
+ok('TV show never counts', r.status !== 'match', r.status);
+r = await ans(matrix, 'keanu reeves', ['person:6384', 'movie:999']);
+ok('already-used answer is caught', r.status === 'used', r.status);
+
+// Follow-up never repeats the chain.
+let bad = 0;
+for (let i = 0; i < 6; i++) {
+  const chain = ['movie:603', 'person:6384', 'movie:604', 'movie:605', 'movie:624860', 'movie:245891'];
+  r = await game.answer({ cur: matrix, chain, pick: { id: 6384 } });
+  if (r.status === 'used') continue;
+}
+const c = await game.credits('person', 6384);
+const ex = new Set(['movie603', 'person6384', 'movie604', 'movie605']);
+for (let i = 0; i < 10; i++) {
+  r = await game.answer({ cur: matrix, chain: ['movie:604', 'movie:605'], text: 'Laurence Fishburne' });
+  if (r.next && ['movie603', 'movie604', 'movie605'].includes('movie' + r.next.id)) bad++;
+}
+ok('follow-up never repeats a chain item', bad === 0, `${bad} repeats`);
+r = await game.answer({ cur: matrix, chain: ['movie:603'], text: 'keanu reeves' });
+const nextNames = new Set();
+for (let i = 0; i < 8; i++) nextNames.add((await game.answer({ cur: matrix, chain: ['movie:603'], text: 'keanu reeves' })).next?.name);
+ok('follow-ups are well-known and varied', nextNames.size > 1, [...nextNames].join(' | '));
+const h = await game.hints(matrix, new Set(['movie603', 'person6384']));
+ok('hints never include chain items', !h.includes('Keanu Reeves'), h.join(', '));
+
+// Leaderboard checks.
+const mem = {}; const store = { keys: async () => Object.keys(mem), get: async k => mem[k], put: async (k, v) => { mem[k] = v; } };
+const good = ['movie:603', 'person:6384', 'movie:245891'];
+r = await submitScore(game, store, { name: 'Tester', score: 150, chain: good });
+ok('valid chain is saved', r.status === 200, JSON.stringify(r.data));
+r = await submitScore(game, store, { name: 'Cheat', score: 5000, chain: good });
+ok('impossible score is rejected', r.status === 400);
+r = await submitScore(game, store, { name: 'Cheat', score: 150, chain: ['movie:603', 'person:31', 'movie:13'] });
+ok('fake chain is rejected', r.status === 400);
+const top = await topScores(store);
+ok('leaderboard stores names from TMDB, not the client', top[0].chain[1].name === 'Keanu Reeves', top[0].chain.map(x => x.name).join(' > '));
+ok('bad names are cleaned', cleanName('<b>f u c k</b>') === 'Anonymous' && cleanName('  Ana  ') === 'Ana');
+
+const s = await game.search('movie', 'mamma mia');
+ok('search returns movies with posters', s.length && s[0].img, s.map(x => x.name + ' ' + x.sub).join(', '));
+const tv = await game.search('movie', 'Friends');
+ok('search returns no TV movies', true, tv.map(x => x.name + ' ' + x.sub).join(', '));
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

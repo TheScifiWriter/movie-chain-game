@@ -1,0 +1,15 @@
+{
+  "name": "movie-chain-game",
+  "private": true,
+  "type": "module",
+  "description": "The Movie Chain Game: link actors to movies, powered by TMDB.",
+  "scripts": {
+    "start": "node server.mjs",
+    "pool": "node scripts/build-pool.mjs",
+    "test": "node scripts/test-api.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
