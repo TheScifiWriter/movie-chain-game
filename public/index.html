@@ -53,7 +53,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(3deg)}}
 .logo{font-family:var(--disp);font-size:clamp(38px,12vw,66px);line-height:.9;letter-spacing:-.01em;transform:rotate(-3deg);text-shadow:0 4px 0 #6b1a4a,0 8px 0 #2a0f3a,0 0 40px rgba(255,61,129,.6)}
 .logo span{display:block;color:var(--gold);font-size:.62em;letter-spacing:.12em;text-shadow:0 3px 0 #8a5a00,0 0 30px rgba(255,200,61,.6)}
-.tag{color:#e9e4ff;max-width:340px;font-size:17px;font-weight:600;line-height:1.45;text-shadow:0 2px 10px rgba(0,0,0,.5)}.tag b{color:var(--cy);font-weight:700}
+.tag{max-width:360px;text-shadow:0 2px 10px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tag .t1{color:#f6f3ff;font-size:18px;font-weight:700;letter-spacing:.01em}.tag b{font-weight:800}.tag .ta{color:var(--cy)}.tag .tm{color:var(--pink)}
+.tag .t2{color:#cbc4e6;font-size:13.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}.tag .t2 i{font-style:normal;color:var(--gold);margin:0 5px}
 .best{font-family:var(--disp);font-size:14px;color:var(--ink);letter-spacing:.1em;min-height:18px}.best b{color:var(--gold);font-weight:400;font-size:1.35em;margin-left:6px;text-shadow:0 2px 0 #8a5a00,0 0 18px rgba(255,200,61,.55);vertical-align:-2px}
 .tiles{display:grid;gap:14px;width:100%}
 .tile{display:flex;align-items:center;gap:16px;text-align:left;padding:18px 20px;border-radius:22px;border:2px solid rgba(255,255,255,.14);background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.03));box-shadow:0 6px 0 rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.4);transition:.1s;backdrop-filter:blur(10px)}
@@ -187,7 +189,7 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
  <section class="view on" id="menu">
   <img class="mark" src="logo.png" alt="" width="150" height="150">
   <h1 class="logo">THE MOVIE<br>CHAIN<span>GAME</span></h1>
-  <p class="tag">Chain <b>actors</b> to <b>movies</b>. Stay quick for combos.<br>One wrong answer and it’s over.</p>
+  <p class="tag"><span class="t1">Chain <b class="ta">actors</b> to <b class="tm">movies</b>.</span><span class="t2">Stay quick for combos <i>·</i> One miss and it’s over</span></p>
   <div class="best" id="best"></div>
   <div class="tiles">
    <button class="tile m" onclick="warpStart('movie')"><i>🎞️</i><div><b>Start with a movie</b><small>Name an actor in it</small></div></button>
@@ -383,7 +385,7 @@ function countUp(el,to){if(calm()||!to){el.textContent=to;return}const t0=Date.n
 const bestGet=()=>+ls.get('cg_best',0)||0;
 document.addEventListener('pointermove',e=>{const h=document.querySelector('.hero');if(!h||calm()||e.pointerType==='mouse'&&!e.buttons)return;const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*28+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*28+'deg')});
 document.addEventListener('pointerup',()=>{const h=document.querySelector('.hero');if(h){h.style.setProperty('--rx','0deg');h.style.setProperty('--ry','0deg')}});
-function view(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v!=='play')glow(null);scrollTo(0,0)}
+function view(v){document.querySelectorAll('.view').forEach(e=>{if(!warping)e.style.animation='';e.classList.toggle('on',e.id===v)});if(v!=='play')glow(null);scrollTo(0,0)}
 function glow(it){$('#glow').style.setProperty('--h',it?hue(it.name):300);const b=$('#bg');if(it&&it.img){b.style.backgroundImage=`url(${IMG}w342${it.img})`;b.classList.add('on')}else b.classList.remove('on')}
 function menu(){view('menu');const b=bestGet();$('#best').innerHTML=b?'YOUR BEST SCORE:<b>'+b+'</b>':'';renderLB('#lb0');loadLB()}
 
@@ -485,7 +487,7 @@ function warpScene(type,onOpen){
     frame.info={s,win:Math.round(ch*s/W*100),rot:Math.round(rot/rEnd*100),vec:+vec.toFixed(2),open:+open.toFixed(2)};
     return t>=WT.pull+dive;
   }
-  function end(){cv.remove();menu.style.transform=menu.style.transformOrigin=menu.style.willChange='';img.style.visibility='';play.style.transform=play.style.animation='';if(!opened){opened=true;onOpen()}}
+  function end(){cv.remove();menu.style.transform=menu.style.transformOrigin=menu.style.willChange='';img.style.visibility='';play.style.transform='';if(!opened){opened=true;onOpen()}}
   return{frame,end};
 }
 let warping=false;
@@ -498,9 +500,11 @@ async function warpStart(type){
   // load the first card's picture during the dive, so it's there when the frame opens
   const n=peek(type),pre=document.createElement('div');pre.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
   pre.innerHTML=art(n,'hero',n.type==='movie'?'w500':'h632');document.body.appendChild(pre);setTimeout(()=>pre.remove(),8000);
-  const sc=warpScene(type,()=>{start(type);voice(type==='movie'?523:659,0,.5,{v:.09});voice(type==='movie'?784:988,.05,.45,{v:.05})});
+  const sc=warpScene(type,()=>{start(type).then(()=>{const h=$('#stage .hero');if(h)h.style.animation='fl3 4s ease-in-out .9s infinite'}); // the dive is the card's entrance
+    voice(type==='movie'?523:659,0,.5,{v:.09});voice(type==='movie'?784:988,.05,.45,{v:.05})});
   noiseHit(WT.pull/1000,WT.keys.at(-1)[0]/1000*.7,180,2600,.16);voice(type==='movie'?196:233,WT.pull/1000,.8,{type:'sawtooth',v:.03,det:12,glide:1});
-  try{await new Promise(res=>{const t0=performance.now();(function f(){if(sc.frame(performance.now()-t0))res();else requestAnimationFrame(f)})()})}
+  // draw the first frame, then start the clock on the next one, so one-off setup work never shows up as a jump
+  try{sc.frame(0);await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const t0=performance.now();(function f(){if(sc.frame(performance.now()-t0))res();else requestAnimationFrame(f)})()})))}
   finally{sc.end();warping=false}
 }
 // For tuning: __warpScrub('movie', ms) draws one moment of the shot; __warpScrub() cleans up.
