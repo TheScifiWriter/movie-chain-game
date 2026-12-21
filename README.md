@@ -14,6 +14,6 @@ Play at **https://moviechaingame.com**
 
 ## How the API key stays private
 
-The browser never talks to TMDB's API directly. It calls `/api/*` on this site, and the server (locally `server.mjs`, online a Netlify function) adds the key from an environment variable. Posters and photos load from TMDB's public image CDN, which needs no key.
+The site is static (GitHub Pages), so it can't hold a secret. The browser never talks to TMDB's API directly: it calls a small API (locally `server.mjs`, online a Netlify function at moviechaingame.netlify.app/api) that adds the key from an environment variable. Posters and photos load from TMDB's public image CDN, which needs no key.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
