@@ -251,17 +251,63 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 let ac;const RANKS=[['Extra',0],['Bit Player',2],['Supporting',4],['Lead',7],['Box Office',10],['Auteur',15],['Legend',20]];
 function rankOf(n){let i=0;RANKS.forEach((r,j)=>{if(n>=r[1])i=j});const a=RANKS[i],b=RANKS[i+1];return{name:a[0],p:b?(n-a[1])/(b[1]-a[1]):1}}
 function tone(f,d,t='sine',v=.16,at=0){if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.start(n);o.stop(n+d)}catch{}}
+// Richer synth voice for the reward jingle: two detuned oscillators, quick attack, exponential tail,
+// through one compressor so stacked notes stay loud without clipping.
+let bus;
+function voice(f,at,d,{type='triangle',v=.14,det=7,glide=0}={}){
+  if(S.mute)return;try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    if(!bus){bus=ac.createDynamicsCompressor();bus.threshold.value=-14;bus.ratio.value=4;bus.connect(ac.destination)}
+    const n=ac.currentTime+at,g=ac.createGain();g.connect(bus);
+    g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(v,n+.006);g.gain.exponentialRampToValueAtTime(.0008,n+d);
+    for(const dt of det?[-det,det]:[0]){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f*(glide||1),n);if(glide)o.frequency.exponentialRampToValueAtTime(f,n+.06);o.detune.value=dt;o.connect(g);o.start(n);o.stop(n+d+.02)}
+  }catch{}
+}
+// Correct answer: a punchy hit, a bright rising chord, a sparkle tail. Each combo step lifts the key.
+function sfxGood(combo){
+  const k=Math.pow(2,Math.min(combo,5)*2/12),C=523.25*k;
+  voice(150,0,.16,{type:'sine',v:.5,det:0,glide:2.4});            // thump
+  voice(C*2,0,.05,{type:'square',v:.05,det:0});                    // click
+  [1,1.26,1.5,2].forEach((m,i)=>voice(C*m,.03+i*.055,.32,{v:.13})); // arpeggio up the major chord
+  voice(C,.25,.7,{type:'sawtooth',v:.045,det:12});voice(C*1.5,.25,.7,{type:'sawtooth',v:.04,det:12}); // held chord
+  [3,4,5,6].slice(0,2+Math.min(2,combo)).forEach((m,i)=>voice(C*m*(1+Math.random()*.02),.3+i*.06,.18,{type:'sine',v:.05,det:0})); // sparkles
+}
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function mute(set){S.mute=set??!S.mute;ls.set('cg_mute',S.mute);$('#mute').textContent=S.mute?'🔇':'🔊'}
 function flash(k){const f=$('#flash');f.className='';void f.offsetWidth;f.className=k}
 function toast(a,b){const t=$('#toast');t.innerHTML=`<b>${a}</b><small>${b}</small>`;t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+// Correct answer: the card bursts into film-strip pieces, gold stars and popcorn, with a shockwave ring.
 function burst(n){
   if(calm())return;
-  const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
-  const r=$('#stage').getBoundingClientRect(),ox=r.width?r.left+r.width/2:innerWidth/2,oy=r.height?r.top+r.height/2:innerHeight/3;
-  const P=Array.from({length:n},()=>({x:ox,y:oy,vx:(Math.random()-.5)*16,vy:-Math.random()*14-3,s:5+Math.random()*7,c:`hsl(${Math.random()*360} 95% 62%)`,r:Math.random()*6}));let f=0;
-  (function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.r+=.25;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<75)requestAnimationFrame(t);else x.clearRect(0,0,c.width,c.height)})();
+  const c=$('#fx'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  const r=$('#stage .hero')?.getBoundingClientRect()||$('#stage').getBoundingClientRect();
+  const ox=r.width?r.left+r.width/2:innerWidth/2,oy=r.height?r.top+r.height/2:innerHeight/3;
+  const kinds=['film','film','film','star','star','pop','pop'],cols=['#ff3d81','#3de6ff','#ff6aa8','#5ff0ff'];
+  const P=Array.from({length:n},()=>{const a=Math.random()*Math.PI*2,sp=5+Math.random()*11;
+    return{k:kinds[Math.random()*kinds.length|0],x:ox,y:oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6,r:Math.random()*6,vr:(Math.random()-.5)*.35,
+      s:.8+Math.random()*.6,c:cols[Math.random()*4|0],ph:Math.random()*6,life:60+Math.random()*30}});
+  const star=(R)=>{x.beginPath();for(let i=0;i<10;i++){const q=i*Math.PI/5-Math.PI/2,rr=i%2?R*.45:R;x.lineTo(Math.cos(q)*rr,Math.sin(q)*rr)}x.closePath()};
+  let f=0;
+  (function t(){
+    x.clearRect(0,0,innerWidth,innerHeight);
+    if(f<22){const k=f/22;x.strokeStyle=`rgba(255,200,61,${.7*(1-k)})`;x.lineWidth=8*(1-k)+1;x.beginPath();x.arc(ox,oy,40+k*Math.max(innerWidth,innerHeight)*.45,0,7);x.stroke()}
+    for(const p of P){
+      p.vx*=.985;p.vy=p.vy*.985+.42;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      const fade=Math.min(1,(p.life-f)/15);if(fade<=0)continue;
+      x.save();x.globalAlpha=fade;x.translate(p.x,p.y);x.rotate(p.r);
+      if(p.k==='film'){const w=26*p.s,h=15*p.s,flip=Math.cos(f*.2+p.ph);x.scale(1,flip||.01);
+        x.fillStyle='#14081f';x.fillRect(-w/2,-h/2,w,h);x.fillStyle=p.c;x.fillRect(-w/2,-h/2+3*p.s,w,h-6*p.s);
+        x.fillStyle='#fff';for(let i=0;i<4;i++){x.fillRect(-w/2+2*p.s+i*w/4,-h/2+.8*p.s,2.6*p.s,1.6*p.s);x.fillRect(-w/2+2*p.s+i*w/4,h/2-2.4*p.s,2.6*p.s,1.6*p.s)}
+        x.fillStyle='rgba(20,8,31,.5)';x.fillRect(-.5,-h/2+3*p.s,1,h-6*p.s)}
+      else if(p.k==='star'){x.shadowColor='#ffc83d';x.shadowBlur=12;x.fillStyle='#ffd65a';star(10*p.s);x.fill()}
+      else{x.fillStyle='#fff8e7';for(const [dx,dy,rr] of [[0,0,6],[-5,3,4.5],[5,3,4.5],[0,-5,4.5]]){x.beginPath();x.arc(dx*p.s,dy*p.s,rr*p.s,0,7);x.fill()}
+        x.fillStyle='#ffd65a';x.beginPath();x.arc(1.5*p.s,4*p.s,2.2*p.s,0,7);x.fill()}
+      x.restore();
+    }
+    if(++f<95)requestAnimationFrame(t);else x.clearRect(0,0,innerWidth,innerHeight);
+  })();
 }
 function countUp(el,to){if(calm()||!to){el.textContent=to;return}const t0=Date.now();let n=0;const id=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1&&++n%3===0)tone(260+k*600,.04,'square',.04);if(k>=1)clearInterval(id)},30);setTimeout(()=>{clearInterval(id);el.textContent=to},1300)}
 const bestGet=()=>+ls.get('cg_best',0)||0;
@@ -337,7 +383,7 @@ function accept(it,nx){
   S.combo=secs<8?Math.min(5,S.combo+1):0;
   const gain=(100+Math.max(0,Math.round((10-secs)*10)))*Math.max(1,S.combo);
   S.pts+=gain;S.hist.push(gain);S.chain.push(it);
-  [523,659,784,1047].slice(0,2+Math.min(2,S.combo)).forEach((f,i)=>tone(f,.2,'triangle',.18,i*.07));
+  sfxGood(S.combo);
   vib(S.combo>1?[25,40,25]:25);flash('ok');
   if(!nx){over(null,it,[],true);return}
   S.chain.push(nx);render();burst(40+S.combo*25);

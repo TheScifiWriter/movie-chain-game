@@ -68,6 +68,22 @@ ok('TV show never counts', r.status !== 'match', r.status);
 r = await ans(matrix, 'keanu reeves', ['person:6384', 'movie:999']);
 ok('already-used answer is caught', r.status === 'used', r.status);
 
+// A film's main title counts when it's one of theirs: "Sweeney Todd" = "Sweeney Todd: The Demon Barber of Fleet Street".
+r = await game.answer({ cur: P(1283, 'Helena Bonham Carter'), chain: [], text: 'sweeney todd' });
+ok('main title of one of their films is a match (Sweeney Todd)', r.status === 'match' && r.item.id === 13885, r.status + ' ' + (r.item?.name || ''));
+r = await game.answer({ cur: P(31, 'Tom Hanks'), chain: [], text: 'sweeney todd' });
+ok('...but not for someone who was not in it', r.status !== 'match', r.status);
+
+// The game's actor picks are faces people know: the film's big names, not whoever is trending on TMDB.
+const known = { 597: ['Kate Winslet', 'Kathy Bates', 'Billy Zane', 'Bill Paxton', 'Frances Fisher'], 13885: ['Helena Bonham Carter', 'Alan Rickman', 'Sacha Baron Cohen', 'Timothy Spall'] };
+const pickers = { 597: P(6193, 'Leonardo DiCaprio'), 13885: P(85, 'Johnny Depp') };
+const titles = { 597: 'Titanic', 13885: 'Sweeney Todd' };
+for (const id of [597, 13885]) {
+  const got = new Set();
+  for (let i = 0; i < 8; i++) got.add((await game.answer({ cur: pickers[id], chain: [], text: titles[id] })).next?.name);
+  ok(`actor picks for ${titles[id]} are its big names`, [...got].every(n => known[id].includes(n)), [...got].join(', '));
+}
+
 // Numbered sequels: "Ice Age 2" means the second Ice Age film, whatever its title.
 const first = r => (r.options || [])[0]?.name || '';
 r = await game.answer({ cur: P(15757, 'Ray Romano'), chain: [], text: 'ice age 2' });
