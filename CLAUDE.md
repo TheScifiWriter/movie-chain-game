@@ -34,7 +34,7 @@ A movie/actor chain trivia game with a bold arcade look. Mobile-first, also work
 
 ## Scoring and design
 - 100 base + up to 100 speed bonus; answers under 8 s build a combo up to x5. Ranks: Extra, Bit Player, Supporting, Lead, Box Office, Auteur, Legend at 0, 2, 4, 7, 10, 15, 20 links.
-- Bungee font, neon pink/cyan/gold on dark purple, chunky press-down buttons, tilting hero card with the real poster/photo, input docked at the bottom, correct answers burst into shaded 3D popcorn, faceted gold stars and film frames that fly at the player (perspective projection; sprites painted once) with a synth "win" jingle that rises in key with the combo, CUT! cutscene on game over (a CSS-3D clapperboard built from stacked layers flies in, its arm slams shut with a clack, flash, shake and chalk dust), prefers-reduced-motion respected.
+- Bungee font, neon pink/cyan/gold on dark purple, chunky press-down buttons, tilting hero card with the real poster/photo, input docked at the bottom, correct answers burst into shaded 3D popcorn, faceted gold stars and film frames that fly at the player (perspective projection; sprites painted once) with a synth "win" jingle that rises in key with the combo, CUT! cutscene on game over: `public/clapper3d.js` is a real 3D clapperboard (three.js from jsDelivr, loaded in the background once a game starts) that starts huge in the player's face, slams its arm shut with a clack, flash, shake and chalk dust, then settles behind the CUT! text; the CSS clapper in index.html is the fallback if it can't load, prefers-reduced-motion respected.
 
 ## Deploying
 - Front end: push to main; the Pages workflow publishes `public/`. Custom domain moviechaingame.com is set in the repo's Pages settings.

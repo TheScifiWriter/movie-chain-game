@@ -34,7 +34,7 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 var(--sans);min-hei
 #bg.on{opacity:.3}
 #glow{position:fixed;inset:-80px;z-index:0;filter:blur(60px);opacity:.6;transition:.8s;background:radial-gradient(circle at 50% 30%,hsl(var(--h,300) 90% 45%),transparent 55%),radial-gradient(circle at 90% 100%,rgba(61,230,255,.35),transparent 50%)}
 body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),linear-gradient(transparent 40%,var(--bg) 100%)}
-#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
+#fx{position:fixed;inset:0;z-index:45;pointer-events:none}
 #flash{position:fixed;inset:0;z-index:25;pointer-events:none;opacity:0}
 #flash.ok{animation:fl .5s;background:radial-gradient(circle,transparent 30%,rgba(61,255,154,.45))}#flash.bad{animation:fl .7s;background:radial-gradient(circle,transparent 25%,rgba(255,77,94,.6))}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
@@ -164,6 +164,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .c3 .board .row2>div{flex:1}.c3 .board .row2>div+div{border-left:2px solid rgba(246,243,255,.5);padding-left:12px}
 .c3 .board .row2 small{display:block;font-size:9px}
 .c3 .pin{position:absolute;left:2px;top:22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#ffc83d 45%,#8a5a00);transform:translateZ(10px);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+#c3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cut.three .c3w{visibility:hidden}#cut.three .cuttxt{animation-delay:.72s,1s}#cut .cuttxt{position:relative;z-index:1}#cut .tapskip{z-index:1}#cut.three.hit .c3w{animation:none}
 #cut.hit::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.85),rgba(255,77,94,.25) 35%,transparent 65%);animation:chit .35s ease-out forwards;pointer-events:none}@keyframes chit{to{opacity:0}}
 #cut.hit .c3w{animation:cshk .4s}@keyframes cshk{15%{transform:translate(-10px,6px)}35%{transform:translate(9px,-6px)}55%{transform:translate(-6px,3px)}75%{transform:translate(4px,-2px)}}
 .cuttxt{font-family:var(--disp);font-size:clamp(70px,24vw,120px);color:var(--bad);text-shadow:0 5px 0 #5a0a14,0 0 60px rgba(255,77,94,.9);animation:ctxt .25s .68s cubic-bezier(.2,.9,.3,1.4) both,cglitch .5s .95s steps(2) infinite}
@@ -402,7 +404,10 @@ function draw(type){
   if(!d.length)d=shuffle(L.map(x=>x.id));
   const id=d.shift();ls.set(k,d);return byId.get(id);
 }
-async function start(type){
+// The 3D clapper module (and three.js) loads in the background once a game starts, never on the menu.
+let C3D=null,c3dLoading=false;
+function loadC3D(){if(c3dLoading||!window.WebGLRenderingContext)return;c3dLoading=true;import('./clapper3d.js').then(m=>{C3D=m}).catch(()=>{c3dLoading=false})}
+async function start(type){loadC3D();
   try{await pool()}catch{toast('OFFLINE?','Could not load the game. Check your connection.');return}
   S.startType=type;S.saved=false;S.pts=0;S.combo=0;S.hist=[];S.chain=[{...draw(type)}];
   $('#stage').classList.remove('crash');$('#score').textContent='0';view('play');render();
@@ -475,9 +480,15 @@ function over(typed,against,hints,complete){
   $('#save').style.display=S.pts>0&&!S.saved?'flex':'none';$('#savemsg').textContent='';$('#savemsg').className='savemsg';
   $('#nm').value=ls.get('cg_name','');$('#savebtn').disabled=false;
   S.cutT=setTimeout(()=>{
-    $('#cl').textContent=S.links;$('#cp').textContent=S.pts;const cut=$('#cut');cut.classList.remove('hit');cut.classList.add('on');sfxWhoosh();
-    S.cutT=setTimeout(()=>{if(S.cutDone)return;sfxClack();vib([120,50,200]);void cut.offsetWidth;cut.classList.add('hit');dust();
-      S.cutT=setTimeout(finishOver,1250)},calm()?0:665);
+    $('#cl').textContent=S.links;$('#cp').textContent=S.pts;const cut=$('#cut');cut.classList.remove('hit','three');
+    const slam=(x,y,w)=>{if(S.cutDone)return;sfxClack();vib([120,50,200]);void cut.offsetWidth;cut.classList.add('hit');dust(x,y,w);S.cutT=setTimeout(finishOver,1400)};
+    if(C3D&&C3D.play){
+      // Real 3D clapper: a fresh canvas each time (a WebGL context can't be reused after it's released).
+      const old=$('#c3d');if(old)old.remove();const cv=document.createElement('canvas');cv.id='c3d';cut.prepend(cv);
+      cut.classList.add('three','on');sfxWhoosh();
+      try{S.stop3d=C3D.play({canvas:cv,anchor:$('.c3w'),links:S.links,score:S.pts,calm:calm(),onSlam:slam})}
+      catch{cut.classList.remove('three');S.cutT=setTimeout(slam,calm()?0:665)}
+    }else{cut.classList.add('on');sfxWhoosh();S.cutT=setTimeout(()=>slam(),calm()?0:665)}
   },complete?150:450);
 }
 // Build the 3D clapperboard once: front face plus edge layers behind it for thickness.
@@ -506,9 +517,10 @@ function sfxClack(){
   noiseHit(.02,.4,900,200,.12,'lowpass');             // room rumble
 }
 // Chalk dust puffing out of the hinge when the arm slams shut.
-function dust(){
+function dust(hx,hy,hw){
   if(calm())return;
-  const pin=$('#c3 .pin').getBoundingClientRect(),bar=$('#c3 .bar').getBoundingClientRect();
+  let pin,bar;
+  if(hx!=null){pin={left:hx};bar={right:hx+hw,top:hy}}else{pin=$('#c3 .pin').getBoundingClientRect();bar=$('#c3 .bar').getBoundingClientRect()}
   const c=$('#fx'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
   c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
   const P=Array.from({length:34},()=>{const fx=Math.random(),q=-Math.PI/2+(Math.random()-.5)*2.6,sp=1+Math.random()*5;
@@ -523,7 +535,7 @@ function dust(){
 function finishOver(){
   if(S.cutDone)return;S.cutDone=true;clearTimeout(S.cutT);
   view('over');$('#glow').style.setProperty('--h',355);
-  const c=$('#cut');c.classList.add('off');setTimeout(()=>c.classList.remove('on','off'),500);
+  const c=$('#cut');c.classList.add('off');setTimeout(()=>{c.classList.remove('on','off','three');if(S.stop3d){S.stop3d();S.stop3d=null}},500);
   setTimeout(()=>countUp($('#fs'),S.pts),250);
   if(S.nb)setTimeout(()=>{burst(90);tone(784,.3,'triangle',.2);tone(1047,.4,'triangle',.2,.12)},1000);
 }
