@@ -1,8 +1,9 @@
 // Checks the game rules against live TMDB data. `npm test` (needs TMDB_API_KEY in .env).
 import '../lib/env.mjs';
 import { createGame, submitScore, topScores, cleanName } from '../lib/game.mjs';
+import names from '../lib/names.mjs';
 
-const game = createGame({ apiKey: process.env.TMDB_API_KEY });
+const game = createGame({ apiKey: process.env.TMDB_API_KEY, names });
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? '  -> ' + extra : ''}`); };
 const M = (id, name) => ({ type: 'movie', id, name }), P = (id, name) => ({ type: 'person', id, name });
@@ -18,19 +19,38 @@ r = await ans(matrix, 'Tom Hanks');
 ok('real actor not in movie is wrong', r.status === 'wrong' && r.typed === 'Tom Hanks', r.status);
 ok('wrong answer comes with hints', r.hints?.length > 0, (r.hints || []).join(', '));
 r = await ans(matrix, 'Keanu Reevs');
-ok('near-miss gets a suggestion', r.status === 'suggest' && r.item.id === 6384, r.status + ' ' + r.item?.name);
+const opt = r => (r.options || []).map(o => o.name).join(' | ');
+ok('near-miss gets a suggestion', r.status === 'suggest' && r.options[0].id === 6384, r.status + ' ' + opt(r));
 r = await game.answer({ cur: matrix, chain: ['movie:603'], pick: { id: 6384, name: 'Keanu Reeves' } });
 ok('confirming the suggestion runs the real check', r.status === 'match');
 r = await ans(matrix, 'Tom Hnks');
-ok('near-miss of a wrong answer: suggestion only, not a match', r.status === 'suggest' || r.status === 'unknown', r.status + ' ' + (r.item?.name || ''));
+ok('near-miss of a wrong answer: suggestion only, not a match', r.status === 'suggest' || r.status === 'unknown', r.status + ' ' + opt(r));
 if (r.status === 'suggest') {
-  r = await game.answer({ cur: matrix, chain: ['movie:603'], pick: { id: r.item.id, name: r.item.name } });
+  r = await game.answer({ cur: matrix, chain: ['movie:603'], pick: { id: r.options[0].id, name: r.options[0].name } });
   ok('...and confirming it is still wrong', r.status === 'wrong', r.status);
 }
 r = await ans(M(508442, 'Soul'), 'jamie fox');
-ok('obscure exact name vs famous near-match asks "did you mean"', r.status === 'suggest' && r.item.name === 'Jamie Foxx', r.status + ' ' + (r.item?.name || ''));
+ok('obscure exact name vs famous near-match asks "did you mean"', r.status === 'suggest' && r.options[0].name === 'Jamie Foxx', r.status + ' ' + opt(r));
 r = await ans(M(508442, 'Soul'), 'jamie foxx');
 ok('...and the right spelling matches', r.status === 'match');
+r = await ans(M(508442, 'Soul'), 'Jamie');
+ok('a first name alone gives no options (no free hints)', r.status === 'unknown', r.status + ' ' + opt(r));
+r = await ans(P(74568, 'Chris Hemsworth'), 'Hemsworth');
+ok('typing just a surname gives no options either', r.status !== 'match', r.status + ' ' + opt(r));
+r = await ans(leo, 'titanc');
+ok('one-word typo is caught', r.status === 'suggest' && r.options.some(o => o.name === 'Titanic'), r.status + ' ' + opt(r));
+r = await ans(P(3223, 'Robert Downey Jr.'), 'endgame');
+ok('a title\'s subtitle offers the full title', r.status === 'suggest' && r.options.some(o => o.name === 'Avengers: Endgame'), r.status + ' ' + opt(r));
+r = await ans(P(11288, 'Robert Pattinson'), 'harry potter');
+ok('a franchise name offers its films', r.status === 'suggest' && r.options.length >= 3 && r.options.every(o => /Harry Potter/.test(o.name)), r.status + ' ' + opt(r));
+r = await ans(P(1892, 'Matt Damon'), 'Interstelar');
+ok('typo in a one-word title', r.status === 'suggest' && r.options[0].name === 'Interstellar', r.status + ' ' + opt(r));
+r = await ans(P(1245, 'Scarlett Johansson'), 'lost in translaton');
+ok('typo in a longer title', r.status === 'suggest' && r.options[0].name === 'Lost in Translation', r.status + ' ' + opt(r));
+r = await ans(M(155, 'The Dark Knight'), 'Heath Leger');
+ok('typo in an actor name', r.status === 'suggest' && r.options[0].name === 'Heath Ledger', r.status + ' ' + opt(r));
+r = await ans(P(1892, 'Matt Damon'), 'Ocean\'s Eleven');
+ok('apostrophes are fine', r.status === 'match', r.item?.name);
 r = await ans(streep, 'mamma mia');
 ok('"mamma mia" matches "Mamma Mia!"', r.status === 'match', r.item?.name);
 r = await ans(juno, 'Ellen Page');
@@ -82,10 +102,6 @@ const top = await topScores(store);
 ok('leaderboard stores names from TMDB, not the client', top[0].chain[1].name === 'Keanu Reeves', top[0].chain.map(x => x.name).join(' > '));
 ok('bad names are cleaned', cleanName('<b>f u c k</b>') === 'Anonymous' && cleanName('  Ana  ') === 'Ana');
 
-const s = await game.search('movie', 'mamma mia');
-ok('search returns movies with posters', s.length && s[0].img, s.map(x => x.name + ' ' + x.sub).join(', '));
-const tv = await game.search('movie', 'Friends');
-ok('search returns no TV movies', true, tv.map(x => x.name + ' ' + x.sub).join(', '));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

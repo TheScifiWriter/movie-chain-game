@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { root } from './lib/env.mjs';
 import { createGame, handle } from './lib/game.mjs';
+import names from './lib/names.mjs';
 
 const PORT = process.env.PORT || 3000;
 if (!process.env.TMDB_API_KEY) { console.error('Missing TMDB_API_KEY in .env'); process.exit(1); }
-const game = createGame({ apiKey: process.env.TMDB_API_KEY });
+const game = createGame({ apiKey: process.env.TMDB_API_KEY, names });
 
 // Leaderboard in a local JSON file (online it lives in Netlify Blobs).
 const file = path.join(root, 'data', 'leaderboard.json');

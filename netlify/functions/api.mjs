@@ -2,6 +2,7 @@
 // so it stays on the server. The shared leaderboard is stored in Netlify Blobs.
 import { getStore } from '@netlify/blobs';
 import { createGame, handle } from '../../lib/game.mjs';
+import names from '../../lib/names.mjs';
 
 let game;
 const blobs = () => getStore('leaderboard');
@@ -14,7 +15,7 @@ const store = {
 export default async (req) => {
   const apiKey = Netlify.env.get('TMDB_API_KEY');
   if (!apiKey) return Response.json({ error: 'Server is missing TMDB_API_KEY' }, { status: 503 });
-  game ||= createGame({ apiKey });
+  game ||= createGame({ apiKey, names });
   return handle(req, { game, store });
 };
 

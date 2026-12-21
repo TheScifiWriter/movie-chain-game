@@ -1,15 +1,5 @@
+# Netlify runs ONLY the API (netlify/functions/api.mjs), which holds the TMDB key.
+# The game itself is served by GitHub Pages (see .github/workflows/pages.yml).
 [build]
-  publish = "public"
+  publish = "api-site"
   functions = "netlify/functions"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-
-[[headers]]
-  for = "/pool.json"
-  [headers.values]
-    Cache-Control = "public, max-age=86400"
