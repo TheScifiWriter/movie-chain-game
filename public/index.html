@@ -160,7 +160,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .field input{flex:1;min-width:0;padding:16px 18px;font:600 17px var(--sans);color:var(--ink);background:rgba(20,15,40,.92);border:2px solid rgba(255,255,255,.18);border-radius:16px;outline:0;box-shadow:inset 0 3px 8px rgba(0,0,0,.5);transition:.15s}
 .field input:focus{border-color:var(--cy);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 0 0 4px rgba(61,230,255,.2),0 0 24px rgba(61,230,255,.35)}
 .field.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-.sugg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px;max-height:42dvh;overflow-y:auto;overscroll-behavior:contain}
 .sugg button{display:flex;align-items:center;gap:8px;margin:0;padding:5px 12px 5px 5px;border-radius:12px;background:rgba(61,230,255,.12);border:1.5px solid rgba(61,230,255,.5);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px;text-align:left;line-height:1.15}
 .sugg button:active{transform:scale(.96)}.sugg button small{display:block;color:var(--mut);font-weight:600}
 .sugg button.no{padding:5px 12px;background:none;border-color:rgba(255,255,255,.2);color:var(--mut)}

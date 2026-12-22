@@ -61,7 +61,7 @@ r = await ans(leo, 'departed');
 ok('missing leading "The" is fine', r.status === 'match', r.item?.name);
 r = await ans(leo, 'Titanic (1997)');
 ok('a year in the answer is fine', r.status === 'match', r.item?.name);
-r = await ans(leo, 'the godfather');
+r = await ans(leo, 'forrest gump');
 ok('real movie without the actor is wrong', r.status === 'wrong', r.status);
 r = await ans(cranston, 'Breaking Bad');
 ok('TV show never counts', r.status !== 'match', r.status);
@@ -97,7 +97,7 @@ ok('"rocky 2" offers Rocky II', first(r) === 'Rocky II', r.status + ' ' + first(
 r = await game.answer({ cur: P(12898, 'Tim Allen'), chain: [], text: 'toy story two' });
 ok('"toy story two" offers Toy Story 2', first(r) === 'Toy Story 2', r.status + ' ' + first(r));
 r = await game.answer({ cur: P(1892, 'Matt Damon'), chain: [], text: 'Matrix' });
-ok('a title ending in x is not read as a Roman numeral', r.status === 'wrong', r.status);
+ok('a title ending in x is not read as a Roman numeral', r.status === 'suggest' && r.options.every(o => /matrix/i.test(o.name)), r.status + ' ' + opt(r));
 
 // No sequels: same-series movies can't sit either side of one actor; other series in a franchise can.
 r = await game.answer({ cur: P(15757, 'Ray Romano'), chain: ['movie:425', 'person:15757'], text: 'ice age the meltdown' });
@@ -151,6 +151,26 @@ const top = await topScores(store);
 ok('leaderboard stores names from TMDB, not the client', top[0].chain[1].name === 'Keanu Reeves', top[0].chain.map(x => x.name).join(' > '));
 ok('bad names are cleaned', cleanName('<b>f u c k</b>') === 'Anonymous' && cleanName('  Ana  ') === 'Ana');
 
+
+// A title that is also a series name asks which film, instead of ending the game
+const names2 = x => (x.options || []).map(o => o.name);
+r = await ans(P(505710, 'Zendaya'), 'spiderman');
+ok('"spiderman" for Zendaya asks which one', r.status === 'suggest' && names2(r).includes('Spider-Man: Homecoming') && names2(r).includes('Spider-Man'), r.status + ' ' + opt(r));
+const homecoming = (r.options || []).find(o => o.name === 'Spider-Man: Homecoming'), raimi = (r.options || []).find(o => o.name === 'Spider-Man');
+r = await game.answer({ cur: P(505710, 'Zendaya'), chain: ['person:505710'], pick: homecoming });
+ok('...picking one she is in is right', r.status === 'match', r.status);
+r = await game.answer({ cur: P(505710, 'Zendaya'), chain: ['person:505710'], pick: raimi });
+ok('...picking the 2002 film is still wrong', r.status === 'wrong', r.status);
+r = await ans(hanks, 'spiderman');
+ok('same choices for an actor in none of them (no hint)', r.status === 'suggest' && names2(r).length === 10, r.status);
+r = await ans(P(3894, 'Christian Bale'), 'batman');
+ok('"batman" for Christian Bale offers Batman Begins', names2(r).includes('Batman Begins'), r.status + ' ' + opt(r));
+r = await ans(P(380, 'Robert De Niro'), 'the godfather');
+ok('"the godfather" for De Niro offers Part II', /part ii\b/i.test(opt(r)), r.status + ' ' + opt(r));
+r = await ans(P(83002, 'Jessica Chastain'), 'it');
+ok('"it" offers IT Chapter Two, not Wreck-It Ralph', /chapter two/i.test(opt(r)) && !/wreck/i.test(opt(r)), r.status + ' ' + opt(r));
+r = await ans(hanks, 'Titanic');
+ok('a title that is not a series is still just wrong', r.status === 'wrong', r.status);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
