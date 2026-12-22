@@ -89,10 +89,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .pts b.pop{animation:sp .45s cubic-bezier(.2,.9,.3,1.6)}@keyframes sp{40%{transform:scale(1.35);color:var(--gold)}}
 .combo{font-family:var(--disp);font-size:22px;color:var(--gold);text-shadow:0 0 18px #ff7a00;opacity:0;transform:scale(.6);transition:.25s cubic-bezier(.2,.9,.3,1.6)}.combo.on{opacity:1;transform:scale(1)}
 .stagewrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;perspective:900px}
-#stage{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#stage,#mpstage{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 #stage.crash{animation:crash .6s forwards}@keyframes crash{20%{transform:translateX(-12px) rotate(-3deg)}40%{transform:translateX(12px) rotate(3deg)}100%{transform:translateY(60px) rotate(8deg) scale(.8);opacity:.2;filter:grayscale(1)}}
 .ask{font-family:var(--disp);font-size:12px;letter-spacing:.16em;color:var(--cy);text-shadow:0 0 14px rgba(61,230,255,.6)}
-#stage h2{font-family:var(--disp);font-weight:400;font-size:clamp(24px,7.5vw,34px);line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.5);max-width:92vw}#stage p{color:var(--mut);font-weight:600;min-height:20px}
+#stage h2,#mpstage h2{font-family:var(--disp);font-weight:400;font-size:clamp(24px,7.5vw,34px);line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.5);max-width:92vw}#stage p,#mpstage p{color:var(--mut);font-weight:600;min-height:20px}
 .art{height:min(clamp(200px,calc(100dvh - 370px),500px),118vw);aspect-ratio:2/3;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden;flex:none;background:linear-gradient(155deg,hsl(var(--h) 75% 48%),hsl(calc(var(--h) + 50) 80% 16%));border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 3px hsl(var(--h) 80% 40%),0 6px 0 3px hsl(var(--h) 70% 20%),0 30px 60px rgba(0,0,0,.6),0 0 60px hsl(var(--h) 90% 50%/.45)}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .art::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,rgba(255,255,255,.35),transparent 35%,transparent 70%,rgba(255,255,255,.1))}
@@ -100,6 +100,50 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .art.round{border-radius:50%;height:min(clamp(180px,calc(100dvh - 420px),400px),76vw);aspect-ratio:1}
 .hero{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));animation:drop .7s cubic-bezier(.2,.9,.3,1.25),fl3 4s ease-in-out .7s infinite;transition:transform .15s}
 @keyframes drop{from{opacity:0;transform:translateY(-90px) rotateX(55deg) scale(.7)}}@keyframes fl3{50%{translate:0 -7px}}
+/* multiplayer */
+.tile.f{border-color:rgba(255,200,61,.75);background:linear-gradient(135deg,rgba(255,200,61,.16),rgba(255,255,255,.03))}
+.mpbox{display:flex;flex-direction:column;gap:12px;width:100%;max-width:460px;align-self:center;padding:10px 0 30px}
+.mplab{font-family:var(--disp);font-size:12px;letter-spacing:.2em;color:var(--mut);margin-top:6px}.mplab.c{text-align:center}.mplab span{color:var(--gold)}
+.mpin,#mpcode{padding:15px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(20,15,40,.9);color:var(--ink);font:600 17px var(--sans);outline:0;width:100%}
+.mpin:focus,#mpcode:focus{border-color:var(--cy);box-shadow:0 0 0 4px rgba(61,230,255,.2)}
+#mpcode{font-family:var(--disp);letter-spacing:.35em;text-transform:uppercase;text-align:center;font-size:20px;font-weight:400}
+.btn.wide{width:100%;font-size:18px;padding:17px}
+.mpor{display:flex;align-items:center;gap:10px;color:var(--mut);font-family:var(--disp);font-size:11px;letter-spacing:.18em;margin:10px 0 0}.mpor::before,.mpor::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.15)}
+.mperr{color:var(--bad);font-weight:600;min-height:20px;text-align:center}
+.mpnote{color:var(--mut);font-size:14px;line-height:1.45;text-align:center}.mpnote b{color:var(--ink)}
+.mpinv{text-align:center;font-weight:600;font-size:16px;padding:12px 14px;border-radius:16px;background:rgba(255,200,61,.1);border:1.5px solid rgba(255,200,61,.5)}.mpinv b{font-family:var(--disp);font-weight:400;color:var(--gold);letter-spacing:.12em}
+.mpcode{font-family:var(--disp);font-size:clamp(56px,18vw,84px);line-height:1;text-align:center;letter-spacing:.14em;color:var(--gold);text-shadow:0 5px 0 #8a5a00,0 0 40px rgba(255,200,61,.5);user-select:all}
+.mpshare{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}.mpshare .btn{padding:13px 6px;font-size:13px}
+.mpplayers{list-style:none;display:grid;gap:7px;padding:0;margin:0}
+.mpl{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:15px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);animation:in .4s cubic-bezier(.2,.9,.3,1.3)}
+.mpl i,.mpp i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:400 14px var(--disp);font-style:normal;color:#fff;background:linear-gradient(145deg,hsl(var(--h) 80% 58%),hsl(calc(var(--h) + 40) 80% 38%));box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.mpl b{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpl b small{color:var(--mut);font-weight:600}
+.mpl em{font:400 10px var(--disp);font-style:normal;letter-spacing:.12em;color:#2b1a00;background:var(--gold);padding:4px 7px;border-radius:7px}
+.mpl>span{font-family:var(--disp);color:var(--mut);font-size:13px;width:18px;text-align:right}
+.mpl.empty{background:none;border-style:dashed;color:var(--mut);animation:none}.mpl.empty i{background:rgba(255,255,255,.05);box-shadow:none;border:1.5px dashed rgba(255,255,255,.18)}.mpl.empty b{font-weight:600}
+.mpl.out{opacity:.6}.mpl>span.why{width:auto;font:700 12px var(--sans);color:var(--bad);white-space:nowrap}.mpl.win{border-color:var(--gold);background:rgba(255,200,61,.12);box-shadow:0 0 24px rgba(255,200,61,.25)}
+.mpmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.mpmode button{padding:12px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);font-weight:700;font-size:14px;color:var(--mut)}
+.mpmode button.on[data-m=movie]{border-color:var(--pink);color:var(--ink);background:rgba(255,61,129,.15)}.mpmode button.on[data-m=person]{border-color:var(--cy);color:var(--ink);background:rgba(61,230,255,.13)}
+#mphostctl{display:flex;flex-direction:column;gap:12px}#mphostctl[hidden]{display:none}
+.mpwait{color:var(--mut);text-align:center;font-weight:600}
+#mp{gap:6px}
+.mpbar i{transition:width .2s linear;background:linear-gradient(90deg,var(--cy),var(--gold))}.mpbar.low i{background:linear-gradient(90deg,var(--bad),#ff9a3d);box-shadow:0 0 14px var(--bad)}
+.mpsecs{font-family:var(--disp);font-size:22px;width:34px;text-align:center;color:var(--gold)}.mpsecs.low{color:var(--bad);animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.18)}}
+.mpstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.mpp{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:5px 2px 4px;border-radius:13px;border:1.5px solid transparent;transition:.25s}
+.mpp i{width:32px;height:32px;font-size:12px}.mpp span{font-size:11px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mpp small{font:400 10px var(--disp);color:var(--mut)}
+.mpp.on{border-color:var(--gold);background:rgba(255,200,61,.12);box-shadow:0 0 18px rgba(255,200,61,.35);transform:translateY(-2px)}.mpp.on i{box-shadow:0 0 0 2px var(--gold),0 3px 0 rgba(0,0,0,.35)}
+.mpp.out{opacity:.4;filter:grayscale(1)}.mpp.out small{color:var(--bad)}
+.mpfeed{font-size:13px;font-weight:700;color:var(--mut);min-height:18px}.mpfeed b{color:var(--ink)}.mpfeed.bad b{color:var(--bad)}
+.ask.mine{color:var(--gold);text-shadow:0 0 14px rgba(255,200,61,.7);font-size:14px}.ask.wait{color:var(--mut);text-shadow:none}
+#mpfield input:disabled{opacity:.55}
+.eyebrow.mpgold{color:var(--gold)}
+#mpend{align-items:center;text-align:center;gap:14px;padding:24px 0 30px}
+.mpwin{font-family:var(--disp);font-size:clamp(40px,13vw,64px);line-height:1.02;color:var(--gold);text-shadow:0 4px 0 #8a5a00,0 0 40px rgba(255,200,61,.55);max-width:94vw;word-break:break-word}
+.mpplayers.final{width:100%;max-width:460px;text-align:left}
+.fr .by{position:absolute;top:5px;right:5px;z-index:2;max-width:70%;padding:2px 6px;border-radius:8px;font:800 9.5px var(--sans);color:#2b1a00;background:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast.bad b{color:var(--bad);text-shadow:0 4px 0 #5a0a14,0 0 40px rgba(255,77,94,.7)}
 #toast{position:fixed;left:0;right:0;top:30%;z-index:20;text-align:center;pointer-events:none;opacity:0}
 #toast b{display:block;font-family:var(--disp);font-weight:400;font-size:clamp(40px,13vw,64px);color:var(--grn);text-shadow:0 4px 0 #0a5a30,0 0 40px rgba(61,255,154,.7)}
 #toast small{display:block;font-family:var(--disp);color:var(--gold);font-size:16px;letter-spacing:.08em;text-shadow:0 2px 0 #000;padding:0 16px}
@@ -121,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .sugg button:active{transform:scale(.96)}.sugg button small{display:block;color:var(--mut);font-weight:600}
 .sugg button.no{padding:5px 12px;background:none;border-color:rgba(255,255,255,.2);color:var(--mut)}
 .dots{color:transparent!important}.dots::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:3px solid rgba(43,26,0,.25);border-top-color:#2b1a00;animation:rot .6s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
-#go{position:relative}
+#go,#mpgo{position:relative}
 /* over */
 #over{align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px 0 30px}
 .eyebrow{font-family:var(--disp);font-size:13px;letter-spacing:.3em;color:var(--bad)}
@@ -179,6 +223,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .savemsg{color:var(--grn);font-family:var(--disp);font-size:13px;letter-spacing:.08em;min-height:0}.savemsg.err{color:var(--bad);font-family:var(--sans);font-weight:600}
 .row{display:flex;gap:12px;width:100%}.row .btn{flex:1;padding:16px 8px}
 .seeall{float:right;color:var(--cy);font-family:var(--disp);font-size:11px;letter-spacing:.1em}
+.md{display:inline-flex;align-items:center;gap:5px;font:400 10px var(--disp);letter-spacing:.1em;padding:1px 6px;margin-right:6px;border-radius:7px;vertical-align:1px;border:1.5px solid}.md.m{color:#ffd0e3;border-color:var(--pink);background:rgba(255,61,129,.18)}.md.p{color:#d4fbff;border-color:var(--cy);background:rgba(61,230,255,.14)}.dhead .md{font-size:11px;padding:4px 10px;margin:4px 0 2px}
 .lrow{cursor:pointer}.lrow:active{opacity:.6}.chev{color:var(--mut);font-size:22px}
 .dhead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}.dn{font-family:var(--disp);font-size:24px}.eyebrow2{font-family:var(--disp);color:var(--gold);letter-spacing:.2em}.big.sm{font-size:56px}
 .steps{padding:6px 4px 30px}.step{display:flex;gap:14px;align-items:center;position:relative;padding:8px 0;animation:in .5s both}
@@ -244,6 +289,7 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
   <div class="tiles">
    <button class="tile m" onclick="warpStart('movie')"><i>🎞️</i><div><b>Start with a movie</b><small>Name an actor in it</small></div></button>
    <button class="tile a" onclick="warpStart('person')"><i>⭐</i><div><b>Start with an actor</b><small>Name one of their films</small></div></button>
+   <button class="tile f" onclick="warpFriends()"><i>👥</i><div><b>Play with friends</b><small>Online, 2 to 6 players, last one standing wins</small></div></button>
   </div>
   <div class="lb"><h3>LEADERBOARD <button class="seeall" onclick="showLB()">SEE ALL ›</button></h3><ol id="lb0"><div class="empty">Loading…</div></ol></div>
   <section class="about" aria-label="About the game">
@@ -308,6 +354,62 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
   <div class="dhead" id="dh"></div>
   <div class="steps" id="steps"></div>
  </section>
+
+ <section class="view" id="mpjoin">
+  <div class="hud"><button class="ib" onclick="menu()" aria-label="Back">←</button><div class="rank"><b>👥 PLAY WITH FRIENDS</b></div></div>
+  <div class="mpbox">
+   <p class="mpinv" id="mpinv" hidden></p>
+   <label class="mplab" for="mpname">YOUR NAME</label>
+   <input class="mpin" id="mpname" maxlength="16" placeholder="What should friends call you?" autocomplete="nickname" autocapitalize="words" enterkeyhint="go">
+   <div id="mpnew"><button class="btn gold wide" id="mpcreate" onclick="mpCreate()">CREATE A ROOM</button>
+   <div class="mpor"><span>OR JOIN A FRIEND’S ROOM</span></div></div>
+   <div class="save"><input id="mpcode" maxlength="4" placeholder="ROOM CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Room code"><button class="btn" id="mpjoinbtn" onclick="mpJoin()">JOIN</button></div>
+   <div class="mperr" id="mperr" aria-live="polite"></div>
+   <p class="mpnote">Everyone plays on their own phone, from anywhere. Take turns naming the next link in one chain. Miss, or run out of time, and you’re out. <b>Last player standing wins.</b></p>
+  </div>
+ </section>
+
+ <section class="view" id="mplobby">
+  <div class="hud"><button class="ib" onclick="mpLeave()" aria-label="Leave room">←</button><div class="rank"><b>ROOM LOBBY</b></div></div>
+  <div class="mpbox">
+   <div class="mplab c">ROOM CODE</div>
+   <div class="mpcode" id="mpcodebig">----</div>
+   <div class="mpshare">
+    <button class="btn gold" onclick="mpInvite()">📨 INVITE</button>
+    <button class="btn" onclick="mpEmail()">✉️ EMAIL</button>
+    <button class="btn" id="mpcopy" onclick="mpCopy()">🔗 COPY LINK</button>
+   </div>
+   <div class="mplab">PLAYERS <span id="mpcount"></span></div>
+   <ol class="mpplayers" id="mpplayers"></ol>
+   <div id="mphostctl">
+    <div class="mpmode"><button data-m="movie" onclick="mpMode('movie')">🎞️ Start with a movie</button><button data-m="person" onclick="mpMode('person')">⭐ Start with an actor</button></div>
+    <button class="btn gold wide" id="mpstart" onclick="mpStart()">START GAME</button>
+   </div>
+   <p class="mpwait" id="mpwait"></p>
+   <div class="mperr" id="mplerr" aria-live="polite"></div>
+  </div>
+ </section>
+
+ <section class="view" id="mp">
+  <div class="hud"><button class="ib" onclick="mpLeave()" aria-label="Leave game">✕</button><div class="rank"><b id="mptitle">ROOM</b><div class="bar mpbar"><i id="mptimer"></i></div></div><div class="mpsecs" id="mpsecs"></div><button class="ib" id="mmute" onclick="mute()" aria-label="Sound">🔊</button></div>
+  <div class="mpstrip" id="mpstrip"></div>
+  <div class="stagewrap"><div id="mpstage"></div></div>
+  <div class="chain" id="mpchain"></div>
+  <div class="dock">
+   <div class="msg" id="mpmsg" aria-live="polite"></div>
+   <div class="field" id="mpfield"><input id="mpin" autocomplete="off" autocorrect="on" autocapitalize="words" spellcheck="true" enterkeyhint="go" aria-label="Your answer"><button class="btn gold" id="mpgo" onclick="mpSubmit()">GO</button></div>
+  </div>
+ </section>
+
+ <section class="view" id="mpend">
+  <div class="eyebrow mpgold">🏆 LAST ONE STANDING</div>
+  <div class="mpwin" id="mpwin"></div>
+  <div class="lk" id="mpendlk"></div>
+  <div class="reelw"><div class="reel" id="mpreel"><div class="strip" id="mprecap"></div></div></div>
+  <ol class="mpplayers final" id="mpfinal"></ol>
+  <div class="row"><button class="btn gold" id="mpagain" onclick="mpAgain()">PLAY AGAIN</button><button class="btn" onclick="mpLeave()">LEAVE ROOM</button></div>
+  <p class="mpwait" id="mpendwait"></p>
+ </section>
 </div>
 
 <script>
@@ -352,9 +454,9 @@ function sfxGood(combo){
 }
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch{}};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function mute(set){S.mute=set??!S.mute;ls.set('cg_mute',S.mute);$('#mute').textContent=S.mute?'🔇':'🔊'}
+function mute(set){S.mute=set??!S.mute;ls.set('cg_mute',S.mute);document.querySelectorAll('#mute,#mmute').forEach(b=>b.textContent=S.mute?'🔇':'🔊')}
 function flash(k){const f=$('#flash');f.className='';void f.offsetWidth;f.className=k}
-function toast(a,b){const t=$('#toast');t.innerHTML=`<b>${a}</b><small>${b}</small>`;t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+function toast(a,b,bad){const t=$('#toast');t.classList.toggle('bad',!!bad);t.innerHTML=`<b>${a}</b><small>${b}</small>`;t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
 // Correct answer: popcorn, gold stars and film frames pop out of the card and fly at the player in 3D.
 // Each piece is painted once as a shaded sprite, then moved with a simple perspective projection.
 const SPR={};
@@ -434,9 +536,9 @@ function burst(n){
 }
 function countUp(el,to){if(calm()||!to){el.textContent=to;return}const t0=Date.now();let n=0;const id=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1&&++n%3===0)tone(260+k*600,.04,'square',.04);if(k>=1)clearInterval(id)},30);setTimeout(()=>{clearInterval(id);el.textContent=to},1300)}
 const bestGet=()=>+ls.get('cg_best',0)||0;
-document.addEventListener('pointermove',e=>{const h=document.querySelector('.hero');if(!h||calm()||e.pointerType==='mouse'&&!e.buttons)return;const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*28+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*28+'deg')});
-document.addEventListener('pointerup',()=>{const h=document.querySelector('.hero');if(h){h.style.setProperty('--rx','0deg');h.style.setProperty('--ry','0deg')}});
-function view(v){document.querySelectorAll('.view').forEach(e=>{if(!warping)e.style.animation='';e.classList.toggle('on',e.id===v)});if(v!=='play')glow(null);scrollTo(0,0)}
+document.addEventListener('pointermove',e=>{const h=document.querySelector('.view.on .hero');if(!h||calm()||e.pointerType==='mouse'&&!e.buttons)return;const r=h.getBoundingClientRect();h.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*28+'deg');h.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*28+'deg')});
+document.addEventListener('pointerup',()=>{const h=document.querySelector('.view.on .hero');if(h){h.style.setProperty('--rx','0deg');h.style.setProperty('--ry','0deg')}});
+function view(v){document.querySelectorAll('.view').forEach(e=>{if(!warping)e.style.animation='';e.classList.toggle('on',e.id===v)});if(v!=='play'&&v!=='mp')glow(null);scrollTo(0,0)}
 function glow(it){if(S.holdGlow){S.pendingGlow=it;return}$('#glow').style.setProperty('--h',it?hue(it.name):300);const b=$('#bg');if(it&&it.img){b.style.backgroundImage=`url(${IMG}w342${it.img})`;b.classList.add('on')}else b.classList.remove('on')}
 function menu(){view('menu');const b=bestGet();$('#best').innerHTML=b?'YOUR BEST SCORE:<b>'+b+'</b>':'';renderLB('#lb0');loadLB()}
 
@@ -472,6 +574,7 @@ function loadC3D(){if(c3dLoading||!window.WebGLRenderingContext)return;c3dLoadin
 // so nothing ever moves on its own track.
 const WARP={ // cell centre, strip angle and window size as fractions of the logo (measured from logo.png)
   movie:{cx:.3955,cy:.4358,ang:-15.1,w:.148,h:.092,bt:.03,k:4.1,hd:'warp-movie.png',hx:.2257,hy:.2656,hs:.3397,c:['#ff8fc0','#ef2c84','#a0124f']},
+  star:{star:1,cx:.2281,cy:.2440,ang:0,r:.0550,q:.193,ol:.12,hd:'warp-star.png',hx:.14035,hy:.1563,hs:.17544,open:[.3,1],c:['#ffe84a','#fdd40f','#f4b000']}, // the gold sparkle
   person:{cx:.7631,cy:.4828,ang:-43.1,w:.160,h:.104,bt:.026,k:-1.1,hd:'warp-person.png',hx:.5933,hy:.3126,hs:.3397,c:['#b4fff8','#14e8de','#067a82']},
 };
 let WT={pull:170,keys:[[0],[300,.15],[620,.6],[820,1],[1150,2.4]],open:[.55,1],vec:[.1,.32],flat:[.3,.95],rot:.55,ctr:.5}; // timing knobs
@@ -518,18 +621,27 @@ function wkeys(K){
   return t=>{if(t<=X[0])return Y[0];if(t>=X[n-1])return Y[n-1];let i=0;while(t>X[i+1])i++;
     const h=X[i+1]-X[i],u=(t-X[i])/h,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*Y[i]+(u3-2*u2+u)*h*m[i]+(-2*u3+3*u2)*Y[i+1]+(u3-u2)*h*m[i+1]}}
 function wbez(a,b,c,d){return t=>{let lo=0,hi=1;for(let i=0;i<28;i++){const m=(lo+hi)/2,n=1-m;(3*m*n*n*a+3*m*m*n*c+m*m*m<t)?lo=m:hi=m}const m=(lo+hi)/2,n=1-m;return 3*m*n*n*b+3*m*m*n*d+m*m*m}}
+// The logo's four-point star: concave sides (q sets the waist: 49% of the point length, measured from the art).
+function starPath(x,R,q){const c=q*R;x.beginPath();x.moveTo(0,-R);x.quadraticCurveTo(c,-c,R,0);x.quadraticCurveTo(c,c,0,R);x.quadraticCurveTo(-c,c,-R,0);x.quadraticCurveTo(-c,-c,0,-R);x.closePath()}
+function starDraw(x,R,g){
+  starPath(x,R*(1+g.ol),g.q*.97);x.fillStyle='#24002a';x.fill();
+  starPath(x,R,g.q);const gr=x.createLinearGradient(-R*.6,-R*.7,R*.6,R*.7);gr.addColorStop(0,g.c[0]);gr.addColorStop(.5,g.c[1]);gr.addColorStop(1,g.c[2]);x.fillStyle=gr;x.fill();
+  x.save();starPath(x,R,g.q);x.clip();x.beginPath();x.moveTo(-R*.62,-R*.06);x.quadraticCurveTo(-R*.18,-R*.12,-R*.06,-R*.6);x.lineWidth=R*.07;x.lineCap='round';x.strokeStyle='rgba(255,255,240,.85)';x.stroke();x.restore();
+}
 function warpScene(type,cb){
-  const g=WARP[type],img=$('#menu .mark'),r=img.getBoundingClientRect(),W=innerWidth,H=innerHeight,L=r.width,dpr=Math.min(W<700?1.5:2,devicePixelRatio||1);
-  const P={x:r.left+g.cx*L,y:r.top+g.cy*L},a=g.ang*Math.PI/180,cw=g.w*L,ch=g.h*L,tall=H>W*1.05;
+  const g=WARP[type],star=!!g.star,img=$('#menu .mark'),r=img.getBoundingClientRect(),W=innerWidth,H=innerHeight,L=r.width,dpr=Math.min(W<700?1.5:2,devicePixelRatio||1);
+  const P={x:r.left+g.cx*L,y:r.top+g.cy*L},a=g.ang*Math.PI/180,cw=star?2*g.r*L:g.w*L,ch=star?2*g.r*L:g.h*L,tall=H>W*1.05;
   // Turn the strip to run up a phone screen (across a wide one), whichever way is the shorter turn.
   let rEnd=(tall?-Math.PI/2:0)-a;while(rEnd>Math.PI/2)rEnd-=Math.PI;while(rEnd<-Math.PI/2)rEnd+=Math.PI;
-  const cover=Math.max((tall?H:W)/cw,(tall?W:H)/ch)*1.06, s0=.93, K=WT.keys.map((k,i)=>i?k:[0,s0/cover]), dive=K.at(-1)[0];
+  if(star)rEnd=Math.PI/2; // the star spins a quarter turn: it lands looking the same, just alive
+  // cover: the scale where the window fills the screen (for the star, where its narrow waist reaches the corners)
+  const cover=star?Math.hypot(W,H)/2/(.49*.9*g.r*L)*1.03:Math.max((tall?H:W)/cw,(tall?W:H)/ch)*1.06, s0=.93, K=WT.keys.map((k,i)=>i?k:[0,s0/cover]), dive=K.at(-1)[0];
   const zf=wkeys(K),sAt=u=>cover*Math.exp(zf(u*dive));
   const minD=Math.min(W,H),lg=Math.log;
-  const vec0=lg(WT.vec[0]*minD/ch),vec1=lg(WT.vec[1]*minD/ch),fl0=lg(cover*WT.flat[0]),fl1=lg(cover*WT.flat[1]),op0=lg(cover*WT.open[0]),op1=lg(cover*WT.open[1]);
-  const cv=document.createElement('canvas');cv.id='warp';cv.width=W*dpr;cv.height=H*dpr;document.body.appendChild(cv);
+  const vec0=lg(WT.vec[0]*minD/ch),vec1=lg(WT.vec[1]*minD/ch),fl0=lg(cover*WT.flat[0]),fl1=lg(cover*WT.flat[1]),op0=lg(cover*(g.open||WT.open)[0]),op1=lg(cover*(g.open||WT.open)[1]);
+  const cv=document.createElement('canvas');cv.id='warp';cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';document.body.appendChild(cv);
   const oc=document.createElement('canvas');oc.width=cv.width;oc.height=cv.height;const o=oc.getContext('2d');
-  const x=cv.getContext('2d'),menu=$('#menu'),play=$('#play'),mr=menu.getBoundingClientRect(),hd=WIMG[type];
+  const x=cv.getContext('2d'),menu=$('#menu'),play=$('#'+(cb.view||'play')),mr=menu.getBoundingClientRect(),hd=WIMG[type];
   menu.style.transformOrigin=`${P.x-mr.left}px ${P.y-mr.top}px`;menu.style.willChange='transform';img.style.visibility='hidden';
   let opened=false,covered=false;
   function frame(t){
@@ -547,6 +659,15 @@ function warpScene(type,cb){
     x.translate(Ax,Ay);x.rotate(rot);x.scale(s,s);x.translate(-P.x,-P.y);
     if(open<.6){x.drawImage(img,r.left,r.top,L,L);if(hd&&hd.complete&&hd.naturalWidth)x.drawImage(hd,r.left+g.hx*L,r.top+g.hy*L,g.hs*L,g.hs*L)}
     x.translate(P.x,P.y);x.rotate(a);
+    if(star){
+      if(vec>0){x.globalAlpha=vec;starDraw(x,g.r*L,g);x.globalAlpha=1}
+      // a star-shaped window opens from the star's heart and grows until we're through it
+      if(open>0){const rh=g.r*L*.9*wout(open);
+        starPath(x,rh*1.07+2/s,g.q);x.fillStyle='rgba(255,252,225,'+(.95-.5*open)+')';x.fill();
+        x.globalCompositeOperation='destination-out';x.fillStyle='#000';starPath(x,rh,g.q);x.fill();x.globalCompositeOperation='source-over'}
+      frame.info={s,open:+open.toFixed(2),vec:+vec.toFixed(2)};
+      return t>=WT.pull+dive;
+    }
     const kp=(g.k||0)/L*(1-wss(fl0,fl1,l));   // the strip's curve, flattening as we close in
     let cut=null;
     if(vec>0){const T=x.getTransform();o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,oc.width,oc.height);o.setTransform(T);
@@ -588,8 +709,22 @@ async function warpStart(type){
   try{sc.frame(0);await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const t0=performance.now();(function f(){let done=true;try{done=sc.frame(performance.now()-t0)}catch(e){console.error(e)}if(done)res();else requestAnimationFrame(f)})()})))}
   finally{sc.end();S.holdGlow=false;warping=false;S.t0=Date.now()} // the answer clock starts when the game is on screen
 }
+// Play with friends: the same camera move, into the logo's gold star, opening onto the friends screen.
+async function warpFriends(){
+  const img=$('#menu .mark');
+  if(warping)return;
+  if(calm()||!img||!img.getBoundingClientRect().width){mpOpen();return}
+  warping=true;audio();warpPreload();
+  const sc=warpScene('star',{view:'mpjoin',
+    cover:()=>{const el=$('#mpjoin');el.style.willChange='transform';el.style.animation='none';el.style.transform='scale(.72)';
+      $('#glow').style.transition=$('#bg').style.transition='none';mpOpen(null,true);void el.offsetHeight},
+    open:()=>{[1047,1319,1568].forEach((f,i)=>voice(f,i*.06,.55,{v:.055}))}});
+  noiseHit(WT.pull/1000,WT.keys.at(-1)[0]/1000*.7,300,3600,.14);voice(392,WT.pull/1000,.8,{type:'sawtooth',v:.025,det:12,glide:1});
+  try{sc.frame(0);await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const t0=performance.now();(function f(){let done=true;try{done=sc.frame(performance.now()-t0)}catch(e){console.error(e)}if(done)res();else requestAnimationFrame(f)})()})))}
+  finally{sc.end();warping=false;mpFocus()}
+}
 // For tuning: __warpScrub('movie', ms) draws one moment of the shot; __warpScrub() cleans up.
-let wDbg=null;window.__warpScrub=async(type,t)=>{if(type==null){wDbg&&wDbg.end();wDbg=null;return}await pool();warpPreload();await WIMG[type].decode().catch(()=>{});if(!wDbg){prep(type);render();wDbg=warpScene(type,{cover:warpCover,open:()=>{}})}wDbg.frame(t);return'ok'};
+let wDbg=null;window.__warpScrub=async(type,t)=>{if(type==null){wDbg&&wDbg.end();wDbg=null;return}await pool();warpPreload();await WIMG[type].decode().catch(()=>{});if(!wDbg){if(type==='star')wDbg=warpScene(type,{view:'mpjoin',cover:()=>mpOpen(null,true),open:()=>{}});else{prep(type);render();wDbg=warpScene(type,{cover:warpCover,open:()=>{}})}}wDbg.frame(t);return'ok'};
 async function start(type){loadC3D();
   try{await pool()}catch{toast('OFFLINE?','Could not load the game. Check your connection.');return}
   prep(type);view('play');render();
@@ -610,7 +745,7 @@ function render(){
 }
 function goBack(){if(S.chain.length>2&&!S.busy){S.chain.pop();S.chain.pop();S.pts-=S.hist.pop()||0;S.combo=0;render()}}
 function msg(h,ok){const m=$('#msg');m.className='msg'+(ok?' ok':'');m.innerHTML=h}
-function shake(){const f=$('#field');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+function shake(sel='#field'){const f=$(sel);f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
 function busy(b){S.busy=b;const g=$('#go');g.disabled=b;g.classList.toggle('dots',b)}
 
 $('#in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
@@ -650,8 +785,8 @@ function accept(it,nx){
 // One film frame per link (odd links are the player's, marked with a star), then the torn frame with the wrong answer.
 const initials=n=>n.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 function recapFrames(chain,wrong){return recapList(chain,wrong).join('')}
-function recapList(chain,wrong){
-  const fr=(n,i)=>`<div class="fr ${n.type==='person'?'p':''}" style="--h:${hue(n.name)};--d:${(1.25+Math.min(i,14)*.09).toFixed(2)}s"><div class="pic"><i class="no">${String(i+1).padStart(2,'0')}</i>${n.img?`<img src="${IMG}w185${esc(n.img)}" alt="" loading="lazy">`:`<span>${esc(initials(n.name))}</span>`}${i%2?'<b class="you" title="Your answer">★</b>':''}<div class="cap">${esc(n.name)}</div></div></div>`;
+function recapList(chain,wrong,who){
+  const fr=(n,i)=>`<div class="fr ${n.type==='person'?'p':''}" style="--h:${hue(n.name)};--d:${(1.25+Math.min(i,14)*.09).toFixed(2)}s"><div class="pic"><i class="no">${String(i+1).padStart(2,'0')}</i>${n.img?`<img src="${IMG}w185${esc(n.img)}" alt="" loading="lazy">`:`<span>${esc(initials(n.name))}</span>`}${who?(who[i]?`<b class="by">${esc(who[i])}</b>`:''):i%2?'<b class="you" title="Your answer">★</b>':''}<div class="cap">${esc(n.name)}</div></div></div>`;
   const h=chain.map(fr);
   if(wrong)h.push(`<div class="fr x" style="--d:${(1.25+Math.min(chain.length,14)*.09+.15).toFixed(2)}s"><div class="pic"><span>✕</span><div class="cap">${esc(wrong)}</div></div></div>`);
   return h;
@@ -774,7 +909,10 @@ async function saveLB(){
   finally{b.classList.remove('dots')}
 }
 function showLB(){view('lbpage');renderFull();loadLB()}
-const row=(e,i,full)=>`<li class="lrow" onclick="detail(${i})"><span class="rk">${full&&i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(e.name)}<small>${e.links} link${e.links===1?'':'s'} · started with ${esc(e.start)}</small></span><span class="sc">${e.score}</span>${full?'<span class="chev">›</span>':''}</li>`;
+// How a score started (its chain's first item): a little pink film or cyan star badge.
+const startOf=e=>(e.chain&&e.chain[0]&&e.chain[0].type)==='person'?'p':'m';
+const badge=(e,long)=>startOf(e)==='p'?`<b class="md p" title="Started with an actor">⭐${long?' STARTED WITH AN ACTOR':''}</b>`:`<b class="md m" title="Started with a movie">🎞️${long?' STARTED WITH A MOVIE':''}</b>`;
+const row=(e,i,full)=>`<li class="lrow" onclick="detail(${i})"><span class="rk">${full&&i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nm">${esc(e.name)}<small>${badge(e)}${e.links} link${e.links===1?'':'s'} · ${esc(e.start)}</small></span><span class="sc">${e.score}</span>${full?'<span class="chev">›</span>':''}</li>`;
 function renderFull(){
   const l=S.lb;
   $('#lbfull').innerHTML=!l?'<div class="empty">Loading…</div>':l.length?l.map((e,i)=>row(e,i,true)).join(''):'<div class="empty">No scores yet. Finish a game and save your score.</div>';
@@ -787,13 +925,203 @@ function detail(i){
   const e=S.lb&&S.lb[i];if(!e)return;const cv=document.querySelector('.view.on');S.from=cv?cv.id:'menu';
   view('detail');
   const d=e.t?new Date(e.t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
-  $('#dh').innerHTML=`<div class="eyebrow2">#${i+1}</div><div class="dn">${esc(e.name)}</div><div class="big sm">${e.score}</div><div class="lk">${e.links} link${e.links===1?"":"s"} · ${rankOf(e.links).name.toUpperCase()}${d?' · '+d:''}</div>`;
+  $('#dh').innerHTML=`<div class="eyebrow2">#${i+1}</div><div class="dn">${esc(e.name)}</div><div class="big sm">${e.score}</div>${badge(e,true)}<div class="lk">${e.links} link${e.links===1?"":"s"} · ${rankOf(e.links).name.toUpperCase()}${d?' · '+d:''}</div>`;
   const ch=e.chain||[];
   $('#steps').innerHTML=ch.map((n,j)=>`<div class="step ${n.type==='person'?'p':'m'} to-${ch[j+1]?(ch[j+1].type==='person'?'p':'m'):'x'}" style="animation-delay:${Math.min(j,30)*60}ms"><div class="sa">${art(n)}${j%2?'<b class="you" title="Their answer">★</b>':''}</div><div class="si"><span class="badge ${j?j%2?'you':'game':'st'}">${j?j%2?'YOU':'GAME':'START'}</span><b>${esc(n.name)}</b><small>${n.type==='movie'?'🎞️ Movie'+(n.sub?' · '+esc(n.sub):''):'⭐ Actor'}</small></div></div>`).join('')+(ch.length?`<div class="step cut" style="animation-delay:${Math.min(ch.length,30)*60}ms"><div class="sa"><div class="xcap">✕</div></div><div class="si"><span class="badge x">CUT!</span><b>End of the run</b></div></div>`:'');
 }
 function leave(){S.from==='lbpage'?showLB():S.from==='over'?view('over'):menu()}
 
+// ---- play with friends: online rooms (lib/rooms.mjs). Phones poll the room about once a second. ----
+const MP={code:null,pid:null,token:null,room:null,v:0,poll:0,inflight:false,skew:0,busy:false,opts:[],mode:'movie',seen:0,tick:0,endT:0,beep:-1};
+const mpMe=()=>MP.room&&MP.room.players.find(p=>p.id===MP.pid);
+const mpName=id=>{const p=MP.room&&MP.room.players.find(x=>x.id===id);return p?(p.id===MP.pid?'You':p.name):'Someone'};
+const mpLink=c=>location.origin+location.pathname+'?room='+c;
+const mpOn=id=>$('#'+id).classList.contains('on');
+function mpSave(){ls.set('cg_room',MP.code?{code:MP.code,pid:MP.pid,token:MP.token}:null)}
+function mpFocus(){if(matchMedia('(pointer:fine)').matches&&mpOn('mpjoin'))($('#mpcode').value||!$('#mpname').value?$('#mpname'):$('#mpcode')).focus()}
+function mpOpen(code,nofocus){
+  view('mpjoin');
+  $('#mpname').value=ls.get('cg_name','');$('#mpcode').value=code||'';$('#mperr').textContent='';
+  $('#mpinv').hidden=!code;if(code)$('#mpinv').innerHTML=`You’re invited to room <b>${esc(code)}</b><br>Enter your name and tap JOIN.`;
+  $('#mpnew').hidden=!!code;
+  if(!nofocus)mpFocus();
+}
+function mpYourName(){const n=$('#mpname').value.trim();if(!n){$('#mperr').textContent='Enter your name first.';$('#mpname').focus();return null}ls.set('cg_name',n);return n}
+async function mpCall(op,body,btn){
+  if(btn){btn.disabled=true;btn.classList.add('dots')}
+  try{const r=await api('room/'+op,{code:MP.code,pid:MP.pid,token:MP.token,...body});if(r.room&&MP.pid)mpApply(r.room);return r}
+  finally{if(btn){btn.disabled=false;btn.classList.remove('dots')}}
+}
+const mpErr=e=>e.status===429?'Easy there. Try again in a moment.':e.status&&e.status<500?e.message:'Connection problem. Try again.';
+async function mpCreate(){const name=mpYourName();if(!name)return;audio();
+  try{MP.code=null;MP.pid=null;mpEnter(await mpCall('create',{name},$('#mpcreate')))}catch(e){$('#mperr').textContent=mpErr(e)}}
+async function mpJoin(){const name=mpYourName();if(!name)return;
+  const code=$('#mpcode').value.toUpperCase().replace(/[^A-Z]/g,'');
+  if(code.length!==4){$('#mperr').textContent='Room codes are 4 letters.';$('#mpcode').focus();return}audio();
+  try{MP.code=code;MP.pid=null;mpEnter(await mpCall('join',{name},$('#mpjoinbtn')))}catch(e){MP.code=null;$('#mperr').textContent=mpErr(e)}}
+function mpEnter(r){
+  Object.assign(MP,{code:r.code,pid:r.pid,token:r.token,v:0,room:null,seen:0});mpSave();
+  if(location.search)history.replaceState(null,'',location.pathname);
+  loadC3D();mpApply(r.room);mpPoll();
+}
+function mpStop(){clearTimeout(MP.poll);clearInterval(MP.tick);clearTimeout(MP.endT);MP.poll=MP.tick=0}
+function mpGone(why){mpStop();Object.assign(MP,{code:null,pid:null,token:null,room:null,v:0});mpSave();menu();if(why)toast('ROOM CLOSED',esc(why),true)}
+async function mpLeave(){
+  const r=MP.room,me=mpMe();
+  if(r&&r.status==='playing'&&me&&!me.out&&!confirm('Leave the game? You’ll be out.'))return;
+  const b={code:MP.code,pid:MP.pid,token:MP.token};mpGone();
+  api('room/leave',b).catch(()=>{});
+}
+async function mpPoll(){
+  clearTimeout(MP.poll);if(!MP.code||MP.inflight)return;MP.inflight=true;
+  try{
+    const r=await fetch(API+'room/state?code='+MP.code+'&since='+MP.v,{cache:'no-store'});const j=await r.json().catch(()=>({}));
+    if(r.status===404){MP.inflight=false;mpGone(j.error||'That room expired.');return}
+    if(j.now)MP.skew=j.now-Date.now();
+    if(j.room)mpApply(j.room);
+  }catch{}
+  MP.inflight=false;if(!MP.code)return;
+  const st=MP.room&&MP.room.status;
+  MP.poll=setTimeout(mpPoll,document.hidden?4000:st==='playing'?1000:2000);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&MP.code)mpPoll()});
+function mpApply(r){
+  if(!r||r.v<MP.v)return;
+  const prev=MP.room;MP.room=r;MP.v=r.v;if(r.now)MP.skew=r.now-Date.now();
+  if(!mpMe()){mpGone('You’re no longer in this room.');return}
+  if(r.status==='lobby')MP.feed='';
+  mpEvents(prev,r);
+  if(r.status==='lobby'){clearTimeout(MP.endT);if(!mpOn('mplobby'))view('mplobby');mpLobby(r)}
+  else if(r.status==='playing'){clearTimeout(MP.endT);if(!mpOn('mp')){view('mp');MP.tick=MP.tick||setInterval(mpClock,200)}mpRender(r,prev&&prev.status==='playing'&&prev.round===r.round?prev:null)}
+  else if(r.status==='done')mpEnd(r,prev);
+}
+// What happened since this phone last looked: sounds, toasts and the feed line.
+function mpEvents(prev,r){
+  const fresh=r.log.filter(e=>e.t>MP.seen);MP.seen=r.log.length?r.log.at(-1).t:MP.seen;
+  if(!prev)return; // first look at the room: no replays
+  for(const e of fresh){
+    const nm=mpName(e.pid),me=e.pid===MP.pid;
+    if(e.kind==='join'&&!me)tone(880,.12,'triangle',.12);
+    if(e.kind==='match'){MP.feed=`<b>${esc(nm)}</b> named <b>${esc(e.item.name)}</b> ✓`;MP.feedBad=false;if(!me){tone(660,.1,'triangle',.12);tone(990,.14,'triangle',.12,.08)}}
+    if(['wrong','timeout','left'].includes(e.kind)){
+      const why=e.kind==='timeout'?'Ran out of time':e.kind==='left'?'Left the game':`“${esc(e.typed)}” isn’t in ${esc(e.against)}`;
+      MP.feed=`<b>${esc(nm)}</b> ${me?'are':'is'} out · ${why}`;MP.feedBad=true;
+      if(r.status==='playing'||e.kind!=='left'){toast(me?'YOU’RE OUT!':esc(nm.toUpperCase())+' IS OUT!',why,true);tone(196,.4,'sawtooth',.16);tone(131,.6,'sawtooth',.16,.12)}
+      if(me){vib([60,40,120]);flash('bad');document.body.classList.add('shk');setTimeout(()=>document.body.classList.remove('shk'),600);
+        const hs=(e.hints||[]).slice(0,3);mpMsg(e.kind==='wrong'?`You’re out. ${hs.length?'Could have said: '+hs.map(esc).join(', ')+'.':''} Stay and watch who wins.`:'You’re out. Stay and watch who wins.',true)}
+    }
+  }
+  if(r.status==='playing'&&r.turn===MP.pid&&(prev.turn!==MP.pid||prev.status!=='playing')){vib([40,30,40]);tone(784,.12,'triangle',.15);tone(1175,.18,'triangle',.15,.1)}
+}
+function mpLobby(r){
+  const host=r.host===MP.pid,hn=mpName(r.host);
+  if(!mpLobby.mode||mpLobby.room!==r.code){MP.mode=r.mode;mpLobby.mode=1;mpLobby.room=r.code}
+  $('#mpcodebig').textContent=r.code;$('#mpcount').textContent=`${r.players.length}/6`;
+  $('#mpplayers').innerHTML=Array.from({length:6},(_,i)=>{const p=r.players[i];return p
+    ?`<li class="mpl" style="--h:${hue(p.name)}"><i>${esc(initials(p.name)||'?')}</i><b>${esc(p.name)}${p.id===MP.pid?' <small>(you)</small>':''}</b>${p.id===r.host?'<em>HOST</em>':''}<span>${i+1}</span></li>`
+    :`<li class="mpl empty"><i></i><b>Open seat</b></li>`}).join('');
+  $('#mphostctl').hidden=!host;
+  document.querySelectorAll('.mpmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MP.mode));
+  const n=r.players.length,st=$('#mpstart');st.disabled=n<2;st.textContent=n<2?'WAITING FOR PLAYERS…':`START GAME · ${n} PLAYERS`;
+  $('#mpwait').textContent=host?(n<2?'Invite at least one friend. Players take turns in the order above.':'Players take turns in the order above.'):`Waiting for ${hn} to start the game…`;
+}
+function mpMode(m){MP.mode=m;document.querySelectorAll('.mpmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))}
+async function mpStart(){$('#mplerr').textContent='';try{await mpCall('start',{mode:MP.mode},$('#mpstart'))}catch(e){$('#mplerr').textContent=mpErr(e)}}
+const mpInviteText=c=>`Play The Movie Chain Game with me! Join my room: code ${c}`;
+async function mpInvite(){const url=mpLink(MP.code);
+  if(navigator.share){try{await navigator.share({title:'The Movie Chain Game',text:mpInviteText(MP.code),url});return}catch(e){if(e.name==='AbortError')return}}
+  mpCopy()}
+function mpEmail(){const c=MP.code,url=mpLink(c);
+  location.href='mailto:?subject='+encodeURIComponent('Play The Movie Chain Game with me')+'&body='+encodeURIComponent(`I started a Movie Chain Game room. Tap the link to join:\n\n${url}\n\nOr go to moviechaingame.com, tap "Play with friends" and enter the room code ${c}.\n\nWe take turns naming an actor in the movie, or a movie with the actor. Miss and you're out. Last one standing wins!`)}
+async function mpCopy(){const url=mpLink(MP.code),b=$('#mpcopy');
+  try{await navigator.clipboard.writeText(url);b.textContent='✓ COPIED';setTimeout(()=>b.textContent='🔗 COPY LINK',1800)}catch{prompt('Copy this invite link:',url)}}
+function mpRender(r,prev){
+  const cur=r.chain.at(-1),me=mpMe(),mine=r.turn===MP.pid&&!me.out,tp=r.players.find(p=>p.id===r.turn),want=cur.type==='movie'?'actor':'movie';
+  $('#mptitle').textContent='ROOM '+r.code;
+  $('#mpstrip').innerHTML=r.players.map(p=>`<div class="mpp ${p.id===r.turn?'on':''} ${p.out?'out':''}" style="--h:${hue(p.name)}" title="${esc(p.name)}"><i>${esc(initials(p.name)||'?')}</i><span>${esc(p.id===MP.pid?'You':p.name)}</span><small>${p.out?'OUT':p.links+(p.links===1?' LINK':' LINKS')}</small></div>`).join('');
+  const moved=!prev||prev.chain.length!==r.chain.length;
+  if(moved){
+    glow(cur);
+    $('#mpstage').innerHTML=`<div class="mpfeed" id="mpfeed"></div><div class="ask" id="mpask"></div>${art(cur,'hero',cur.type==='movie'?'w500':'h632')}<h2>${esc(cur.name)}</h2><p>${esc(cur.type==='movie'?cur.sub:'')}</p>`;
+    $('#mpchain').innerHTML=r.chain.map((n,i)=>`<div class="node" title="${esc(n.name)}${r.by[i]?' · '+esc(mpName(r.by[i])):''}">${art(n,'','w92')}${i<r.chain.length-1?'<u>→</u>':''}</div>`).join('');
+    $('#mpchain').scrollLeft=1e5;
+    if(prev&&r.by.at(-1)!==MP.pid)burst(18);
+  }
+  const f=$('#mpfeed');f.innerHTML=MP.feed||'';f.className='mpfeed'+(MP.feedBad?' bad':'');
+  const ask=$('#mpask'),q=cur.type==='movie'?'NAME AN ACTOR IN':'NAME A MOVIE STARRING';
+  ask.className='ask'+(mine?' mine':me.out?' wait':'');
+  ask.textContent=mine?'YOUR TURN · '+q:r.judging&&tp?`${tp.name.toUpperCase()} IS ANSWERING…`:tp?`${tp.name.toUpperCase()}’S TURN · ${q}`:q;
+  const inp=$('#mpin'),wasMine=prev&&prev.turn===MP.pid&&!moved;
+  inp.disabled=!mine;$('#mpgo').disabled=!mine||MP.busy;
+  if(mine&&!wasMine){inp.value='';mpMsg('');MP.opts=[];inp.placeholder=`Your turn: type ${want==='actor'?'an actor’s name':'a movie title'}…`;inp.focus()}
+  if(!mine){inp.value='';inp.placeholder=me.out?'You’re out · watching the game':`Waiting for ${tp?tp.name:'the next player'}…`;if(!me.out)mpMsg('')}
+  if(moved)MP.beep=-1;
+  mpClock();
+}
+function mpClock(){
+  const r=MP.room;if(!r||r.status!=='playing'||!mpOn('mp')){clearInterval(MP.tick);MP.tick=0;return}
+  const total=r.turnMs||30000,left=Math.max(0,r.deadline-(Date.now()+MP.skew)),s=Math.ceil(left/1000),low=left<10000;
+  $('#mptimer').style.width=(left/total*100).toFixed(1)+'%';$('.mpbar').classList.toggle('low',low);
+  const el=$('#mpsecs');el.textContent=r.judging?'…':s;el.classList.toggle('low',low&&!r.judging);
+  const mine=r.turn===MP.pid&&!mpMe().out;
+  if(mine&&s<=5&&s>0&&s!==MP.beep&&!r.judging){MP.beep=s;tone(s<=2?880:660,.08,'square',.08)}
+  if(mine&&left<=0&&!MP.busy){$('#mpin').disabled=true;$('#mpgo').disabled=true;mpMsg('Time’s up!')}
+}
+function mpMsg(h,ok){const m=$('#mpmsg');m.className='msg'+(ok?' ok':'');m.innerHTML=h}
+function mpBusy(b){MP.busy=b;const g=$('#mpgo');g.disabled=b||!(MP.room&&MP.room.turn===MP.pid);g.classList.toggle('dots',b)}
+async function mpSubmit(pick){
+  const r=MP.room;if(MP.busy||!r||r.status!=='playing'||r.turn!==MP.pid)return;
+  const text=$('#mpin').value.trim();if(!pick&&!text)return;
+  const cur=r.chain.at(-1),want=cur.type==='movie'?'actor':'movie';
+  mpBusy(true);mpMsg('');MP.opts=[];
+  try{
+    const res=await mpCall('answer',{text,pick:pick?{id:pick.id,name:pick.name}:null});
+    const s=res.status;
+    if(s==='match'){sfxGood(2);vib(25);flash('ok');burst(55);toast(['NICE!','SMOOTH!','BOOM!'][Math.floor(Math.random()*3)],esc(res.item.name))}
+    else if(s==='suggest'){MP.opts=res.options;shake('#mpfield');mpMsg(`Did you mean…<div class="sugg">${res.options.map((o,i)=>`<button onclick="mpYes(${i})">${art(o,'','w92')}<span>${esc(o.name)}<small>${o.type==='movie'?esc(o.sub||'Movie'):'Actor'}</small></span></button>`).join('')}<button class="no" onclick="MP.opts=[];mpMsg('');$('#mpin').focus()">None of these</button></div>`,true)}
+    else if(s==='used'){shake('#mpfield');mpMsg(`${esc(res.item.name)} is already in the chain. Try another.`)}
+    else if(s==='sequel'){shake('#mpfield');mpMsg(`<b>${esc(res.item.name)}</b> is in the same series as <b>${esc(res.of)}</b>. Sequels don’t count, try another film.`)}
+    else if(s==='unknown'){shake('#mpfield');mpMsg(`Couldn’t find a ${want} called “${esc(text)}”. ${want==='actor'?'Check the spelling and use their full name.':'Check the spelling.'}`)}
+    else if(s==='timeout')mpMsg('Time’s up!');
+  }catch(e){mpMsg(e.status===409?esc(e.message):mpErr(e))}
+  finally{mpBusy(false)}
+}
+function mpYes(i){const it=MP.opts[i];if(it){$('#mpin').value=it.name;mpSubmit(it)}}
+function mpEnd(r,prev,cheer){
+  const shown=mpOn('mpend')&&mpEnd.round===r.round;
+  const fill=()=>{
+    mpEnd.round=r.round;const w=r.players.find(p=>p.id===r.winner),host=r.host===MP.pid;
+    if(!shown){view('mpend');
+      $('#mpwin').textContent=!w?'NO WINNER':w.id===MP.pid?'YOU WIN!':w.name.toUpperCase()+' WINS!';
+      const links=r.chain.length-1;$('#mpendlk').textContent=`${links} link${links===1?'':'s'} in the chain · ${r.players.length} players`;
+      const ko=[...r.log].reverse().find(e=>['wrong','timeout','left'].includes(e.kind)),wrong=ko&&ko.kind==='wrong'?ko.typed:null;
+      const who=r.chain.map((n,i)=>i===0?'START':mpName(r.by[i]));
+      $('#mprecap').innerHTML=recapList(r.chain,wrong,who).join('');$('#mprecap').classList.toggle('torn',!!wrong);
+      $('#mpreel').scrollLeft=1e5;
+      const order=[...r.players].sort((a,b)=>(b.id===r.winner)-(a.id===r.winner)||(b.out?b.outT||0:9e15)-(a.out?a.outT||0:9e15));
+      $('#mpfinal').innerHTML=order.map((p,i)=>`<li class="mpl ${p.id===r.winner?'win':'out'}" style="--h:${hue(p.name)}"><i>${esc(initials(p.name)||'?')}</i><b>${esc(p.name)}${p.id===MP.pid?' <small>(you)</small>':''}<br><small>${p.links} link${p.links===1?'':'s'}</small></b>${p.id===r.winner?'<em>WINNER</em>':`<span class="why">${p.out==='timeout'?'Time ran out':p.out==='left'?'Left':'Wrong answer'}</span>`}</li>`).join('');
+      if(!cheer);else if(w&&w.id===MP.pid){burst(110);[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.12));vib([40,40,40,40,120])}
+      else tone(392,.3,'triangle',.14);
+    }
+    $('#mpagain').hidden=!host;
+    $('#mpendwait').textContent=host?'Play again keeps everyone in the room.':`Waiting for ${mpName(r.host)} to start a rematch…`;
+  };
+  if(shown){fill();return}
+  if(prev&&prev.status==='playing'){clearTimeout(MP.endT);MP.endT=setTimeout(()=>{MP.endT=0;if(MP.room&&MP.room.status==='done')mpEnd(MP.room,null,true)},1900)}
+  else if(!MP.endT)fill();
+}
+async function mpAgain(){try{await mpCall('again',{},$('#mpagain'))}catch(e){$('#mpendwait').textContent=mpErr(e)}}
+$('#mpin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mpSubmit()}});
+$('#mpin').addEventListener('input',()=>{if(!MP.busy&&MP.opts.length){MP.opts=[];mpMsg('')}});
+$('#mpcode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mpJoin()}});
+$('#mpname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mpcode').value||$('#mpnew').hidden?mpJoin():mpCreate()}});
+
 mute(ls.get('cg_mute',false));menu();pool().catch(()=>{});
+{ // an invite link (?room=CODE) opens the join screen; a room this phone is already in resumes
+  const inv=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),saved=ls.get('cg_room',null);
+  if(saved&&saved.code&&(!inv||inv===saved.code)){Object.assign(MP,saved);if(location.search)history.replaceState(null,'',location.pathname);mpPoll()}
+  else if(inv){ls.set('cg_room',null);mpOpen(inv)}
+}
 // warm up the start transition's high-res logo crops while the menu sits idle
 setTimeout(()=>{warpPreload();for(const k in WIMG)WIMG[k].decode().catch(()=>{})},1200);
 </script></body></html>
