@@ -22,6 +22,11 @@ A movie/actor chain trivia game with a bold arcade look. Mobile-first, also work
 - There is deliberately NO autocomplete: it made the game too easy (type a first name, see the answer). Players type the full answer; only typos get choices.
 - `GET /api/scores` top 30. Rows show a pink 🎞️ or cyan ⭐ badge for how the score started (its chain's first item); one combined board on purpose. `POST /api/scores {name, score, chain}`: the server re-checks every link against TMDB, rebuilds names/pictures itself, and rejects scores outside 100..1000 per link.
 
+## Challenge and share (game-over screen, front end only)
+- Challenge link: `?c=m603-4262-10&by=Name` (m/a + TMDB id of the starting card, score, links). Nothing is stored on a server, so the score in a link is unverified. It never carries the chain (spoilers). `chOpen` checks it, `CH.next` hands the forced start to `prep()` without using up the deck, `S.ch` is the live challenge (HUD target, result banner, TRY AGAIN). A start missing from a rebuilt pool.json shows "challenge expired".
+- Share score: `drawCard` paints a 1080x1350 PNG (TMDB images allow cross-origin canvas use; the `?card` suffix avoids a cached copy without CORS). It's made ahead of time so the phone's share menu opens straight from the tap. Its text links to the plain site.
+- The two pop-ups use class `.dlg`; `.pop` is the score counter's bounce.
+
 ## Game rules
 - Two modes: start with a movie (player names an actor in it) or start with an actor (player names one of their movies).
 - The GAME continues the chain: after a correct answer it picks a well-known item connected to the player's answer. Score counts the player's answers. Back undoes the player's last answer AND the game's follow-up, and removes its points.

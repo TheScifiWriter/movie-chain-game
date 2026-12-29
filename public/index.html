@@ -224,6 +224,17 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .row{display:flex;gap:12px;width:100%}.row .btn{flex:1;padding:16px 8px}
 .seeall{float:right;color:var(--cy);font-family:var(--disp);font-size:11px;letter-spacing:.1em}
 .md{display:inline-flex;align-items:center;gap:5px;font:400 10px var(--disp);letter-spacing:.1em;padding:1px 6px;margin-right:6px;border-radius:7px;vertical-align:1px;border:1.5px solid}.md.m{color:#ffd0e3;border-color:var(--pink);background:rgba(255,61,129,.18)}.md.p{color:#d4fbff;border-color:var(--cy);background:rgba(61,230,255,.14)}.dhead .md{font-size:11px;padding:4px 10px;margin:4px 0 2px}
+.dlg{position:fixed;inset:0;z-index:48;display:none;overflow:auto;padding:18px;background:rgba(6,3,12,.93)}.dlg.on{display:grid;place-items:center;animation:shfade .25s both}
+.popin{position:relative;width:100%;max-width:400px;padding:22px 18px;border-radius:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(170deg,#2c1250,#120a24);border:2px solid rgba(255,200,61,.55);box-shadow:0 20px 60px #000a,0 0 50px rgba(255,61,129,.25)}
+.popin h3{font:400 17px var(--disp);letter-spacing:.06em;color:var(--gold);padding:0 40px}.popx{position:absolute;top:12px;right:12px}.popin p{color:var(--mut);line-height:1.45}.popin [hidden]{display:none!important}
+#shimg{display:block;width:auto;height:min(46dvh,400px);aspect-ratio:4/5;border-radius:14px;background:#1b1030}#shimg.wait{animation:shwait 1s infinite alternate}@keyframes shwait{to{opacity:.45}}
+#shtxt{padding:14px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink)}
+.shbt{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;width:100%}.shbt .btn{padding:13px 6px;font-size:13px;text-align:center;text-decoration:none;color:var(--ink)}.shbt>:last-child:nth-child(odd):not(.gold~*){grid-column:1/-1}.shbt .btn.gold~:last-child:nth-child(even){grid-column:1/-1}.shbt .btn.gold{grid-column:1/-1;font-size:16px;color:#2b1a00}
+#chal .big{font-size:clamp(58px,19vw,84px);color:#fff}.chwho{font-size:18px;font-weight:600}.chwho b{font:400 24px var(--disp);color:var(--cy);display:block;overflow-wrap:anywhere}.chno{color:var(--mut);font-weight:700;padding:8px 16px}
+#shrow[hidden],.chres[hidden],.chgoal[hidden]{display:none}#shrow .btn{font-size:13px;line-height:1.25;color:#fff}.chb{background:linear-gradient(180deg,#ff6a9f,#d81e63);box-shadow:0 5px 0 #7d0c36}.shb{background:linear-gradient(180deg,#27b9d3,#0a7f99);box-shadow:0 5px 0 #054656}
+.chgoal{display:flex;justify-content:center;align-items:baseline;gap:8px;margin:2px 0 4px;padding:4px 12px;border-radius:10px;background:rgba(61,230,255,.1);font:400 13px var(--disp)}.chgoal small{font-size:11px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}.chgoal b{font-weight:400;color:var(--cy);white-space:nowrap}.chgoal.up{background:rgba(255,200,61,.14)}.chgoal.up b{color:var(--gold)}.chgoal[hidden]{display:none}
+.chgoal:not([hidden])~.stagewrap .art{height:min(clamp(180px,calc(100dvh - 412px),500px),118vw)}
+.chres{width:100%;max-width:440px;padding:12px 14px;border-radius:18px;border:2px solid var(--cy);background:rgba(61,230,255,.1);display:flex;flex-direction:column;align-items:center;gap:6px}.chres b{font:400 20px/1.15 var(--disp);overflow-wrap:anywhere}.chres.win{border-color:var(--gold);background:rgba(255,200,61,.14)}.chres.win b{color:var(--gold)}.chres .btn{padding:10px 18px;font-size:13px;margin:4px 0}
 .lrow{cursor:pointer}.lrow:active{opacity:.6}.chev{color:var(--mut);font-size:22px}
 .dhead{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}.dn{font-family:var(--disp);font-size:24px}.eyebrow2{font-family:var(--disp);color:var(--gold);letter-spacing:.2em}.big.sm{font-size:56px}
 .steps{padding:6px 4px 30px}.step{display:flex;gap:14px;align-items:center;position:relative;padding:8px 0;animation:in .5s both}
@@ -278,6 +289,8 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
 <body>
 <div id="bg"></div><div id="glow"></div><canvas id="fx"></canvas><div id="flash"></div><div id="toast" aria-live="polite"></div>
 <div id="sheet" onclick="closeSheet()" role="dialog" aria-label="Your whole chain"><div class="sh-in"><div class="sh-h" id="shh"></div><div id="shrows"></div><div class="sh-x">TAP ANYWHERE TO CLOSE</div></div></div>
+<div class="dlg" id="share" onclick="if(event.target===this)shClose()" role="dialog" aria-modal="true" aria-labelledby="shtt"><div class="popin"><button class="ib popx" onclick="shClose()" aria-label="Close">✕</button><h3 id="shtt"></h3><img id="shimg" alt="Your score card" width="1080" height="1350"><p id="shtxt"></p><div class="shbt" id="shbt"></div></div></div>
+<div class="dlg" id="chal" role="dialog" aria-modal="true" aria-labelledby="chby"><div class="popin"><h3>⚔️ YOU’VE BEEN CHALLENGED</h3><div class="chwho"><b id="chby"></b> scored</div><div class="big" id="chpts"></div><div class="lk" id="chsub"></div><p id="chnote"></p><button class="btn gold wide" id="chgo" onclick="chAccept()">ACCEPT</button><button class="chno" onclick="chClose()">Not now</button></div></div>
 <div id="cut" onclick="finishOver()"><div class="c3w"><div class="c3" id="c3"></div></div><div class="cuttxt">CUT!</div><div class="tapskip">TAP TO SKIP</div></div>
 <noscript><p style="position:relative;z-index:3;text-align:center;padding:20px;color:#fff">The Movie Chain Game needs JavaScript to play. Turn it on and reload the page.</p></noscript>
 <div id="app">
@@ -319,6 +332,7 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
    <button class="ib" id="back" onclick="goBack()" aria-label="Undo last answer">↶</button>
   </div>
   <div class="srow"><div class="pts"><small>SCORE</small><b id="score">0</b></div><div class="combo" id="combo"></div></div>
+  <div class="chgoal" id="chgoal" hidden></div>
   <div class="stagewrap"><div id="stage"></div></div>
   <div class="chain" id="chain"></div>
   <div class="dock">
@@ -332,6 +346,7 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
   <div class="nb" id="nb" hidden>★ NEW BEST ★</div>
   <div class="big" id="fs">0</div>
   <div class="lk" id="lk"></div>
+  <div class="chres" id="chres" hidden></div>
   <h2 id="ft">Chain broken</h2>
   <p class="reason" id="why"></p>
   <p class="hints" id="hints"></p>
@@ -340,6 +355,7 @@ body.shk #app{animation:bshk .6s}@keyframes bshk{10%{transform:translate(-14px,6
   <div class="save" id="save"><input id="nm" maxlength="18" placeholder="Your name" autocomplete="nickname"><button class="btn gold" id="savebtn" onclick="saveLB()">SAVE SCORE</button></div>
   <div class="savemsg" id="savemsg"></div>
   <div class="row"><button class="btn gold" onclick="start(S.startType)">PLAY AGAIN</button><button class="btn" onclick="menu()">MENU</button></div>
+  <div class="row" id="shrow"><button class="btn chb" onclick="challenge()">⚔️ CHALLENGE A FRIEND</button><button class="btn shb" onclick="shOpen()">📤 SHARE SCORE</button></div>
   <button class="btn" style="width:100%" onclick="showLB()">🏆 FULL LEADERBOARD</button>
  </section>
 
@@ -726,10 +742,11 @@ async function warpFriends(){
 // For tuning: __warpScrub('movie', ms) draws one moment of the shot; __warpScrub() cleans up.
 let wDbg=null;window.__warpScrub=async(type,t)=>{if(type==null){wDbg&&wDbg.end();wDbg=null;return}await pool();warpPreload();await WIMG[type].decode().catch(()=>{});if(!wDbg){if(type==='star')wDbg=warpScene(type,{view:'mpjoin',cover:()=>mpOpen(null,true),open:()=>{}});else{prep(type);render();wDbg=warpScene(type,{cover:warpCover,open:()=>{}})}}wDbg.frame(t);return'ok'};
 async function start(type){loadC3D();
-  try{await pool()}catch{toast('OFFLINE?','Could not load the game. Check your connection.');return}
+  try{await pool()}catch{CH.next=null;toast('OFFLINE?','Could not load the game. Check your connection.');return}
   prep(type);view('play');render();
 }
-function prep(type){S.startType=type;S.saved=false;S.pts=0;S.combo=0;S.hist=[];S.chain=[{...draw(type)}];
+function prep(type){S.startType=type;S.ch=CH.next;CH.next=null; // a challenge starts from the friend's card
+  S.saved=false;S.pts=0;S.combo=0;S.hist=[];S.chain=[{...(S.ch?S.ch.item:draw(type)),type}];
   $('#stage').classList.remove('crash');$('#score').textContent='0'}
 function render(){
   const cur=S.chain.at(-1),links=linksOf(S.chain),rk=rankOf(links);glow(cur);S.t0=Date.now();
@@ -737,6 +754,7 @@ function render(){
   $('#in').placeholder=cur.type==='movie'?'Type an actor’s name…':'Type a movie title…';
   $('#in').value='';msg('');
   const sc=$('#score');if(sc.textContent!=S.pts){sc.textContent=S.pts;sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop')}
+  chGoal();
   $('#back').disabled=S.chain.length<3;$('#rk').textContent=rk.name.toUpperCase();$('#bar').style.width=Math.round(rk.p*100)+'%';
   const cb=$('#combo');cb.textContent=S.combo>1?`🔥 COMBO x${S.combo}`:'';cb.classList.toggle('on',S.combo>1);
   $('#chain').innerHTML=S.chain.map((n,i)=>`<div class="node" title="${esc(n.name)}">${art(n,'','w92')}${i<S.chain.length-1?'<u>→</u>':''}</div>`).join('');
@@ -827,6 +845,7 @@ function over(typed,against,hints,complete){
   const hs=hints.filter(x=>!used.has(norm(x))&&norm(x)!==norm(typed)).slice(0,3);
   $('#hints').innerHTML=hs.length?'You could have said: '+hs.map(x=>`<span>${esc(x)}</span>`).join(', ')+'…':'';
   $('#recap').innerHTML=recapFrames(S.chain,complete?null:typed);$('#recap').classList.toggle('torn',!complete);S.recap={chain:S.chain.slice(),wrong:complete?null:typed,links:S.links};
+  chResult();$('#shrow').hidden=!S.links;
   $('#save').style.display=S.pts>0&&!S.saved?'flex':'none';$('#savemsg').textContent='';$('#savemsg').className='savemsg';
   $('#nm').value=ls.get('cg_name','');$('#savebtn').disabled=false;
   S.cutT=setTimeout(()=>{
@@ -887,8 +906,127 @@ function finishOver(){
   view('over');reelReset();reelPlay();$('#glow').style.setProperty('--h',355);
   const c=$('#cut');c.classList.add('off');setTimeout(()=>{c.classList.remove('on','off','three');if(S.stop3d){S.stop3d();S.stop3d=null}},500);
   setTimeout(()=>countUp($('#fs'),S.pts),250);
+  if(S.links)setTimeout(shCard,2600); // make the share picture once the screen has settled
   if(S.nb)setTimeout(()=>{burst(90);tone(784,.3,'triangle',.2);tone(1047,.4,'triangle',.2,.12)},1000);
 }
+
+// ---- challenge a friend, and share your score ----
+// A challenge link carries the starting card and the score to beat: ?c=m603-4262-10&by=Name. No server needed.
+// It never includes the chain, which would give the friend answers.
+const CH={next:null,offer:null};
+const SITE=()=>location.origin+location.pathname;
+const pl=n=>`${n} link${n===1?'':'s'}`;
+function chUrl(){const a=S.recap.chain[0],n=myName();
+  return `${SITE()}?c=${a.type==='movie'?'m':'a'}${a.id}-${S.pts}-${S.links}`+(n?'&by='+encodeURIComponent(n):'')}
+const myName=()=>($('#nm').value.trim()||ls.get('cg_name','')).slice(0,18);
+async function chOpen(){
+  const q=new URLSearchParams(location.search),m=/^([ma])(\d{1,9})-(\d{1,7})-(\d{1,3})$/.exec(q.get('c')||'');
+  const clear=()=>history.replaceState(null,'',location.pathname);
+  if(!m){clear();return}
+  const type=m[1]==='m'?'movie':'person',score=+m[3],links=+m[4];
+  if(!links||score<links*100||score>links*1000){clear();return}
+  try{await pool()}catch{toast('OFFLINE?','Could not load the challenge. Check your connection.');return}
+  const item=POOL[type].find(x=>x.id===+m[2]);
+  if(!item){clear();toast('CHALLENGE EXPIRED','That starting card has been retired. Start a new game!',true);return}
+  const by=(q.get('by')||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,18)||'A friend';
+  CH.offer={item,score,links,by};
+  $('#chby').textContent=by;$('#chpts').textContent=score.toLocaleString();
+  $('#chsub').textContent=`with a chain of ${pl(links)}`;
+  $('#chnote').textContent=`You’ll start from the same ${type==='movie'?'movie':'actor'}. The clock starts when you see it.`;
+  $('#chal').classList.add('on');$('#chgo').focus();
+}
+function chClose(){$('#chal').classList.remove('on');if(location.search)history.replaceState(null,'',location.pathname)}
+function chAccept(){const o=CH.offer;if(!o)return;chClose();CH.next=o;scrollTo(0,0);warpStart(o.item.type)}
+function chRetry(){if(!S.ch)return;CH.next=S.ch;start(S.ch.item.type)}
+function chGoal(){const g=$('#chgoal'),c=S.ch;g.hidden=!c;if(!c)return;const up=S.pts>c.score;
+  g.classList.toggle('up',up);g.innerHTML=up?`<small>YOU’RE BEATING</small><b>${esc(c.by)}</b>`:`<small>BEAT ${esc(c.by)}</small><b>${c.score.toLocaleString()}</b>`}
+function chResult(){const el=$('#chres'),c=S.ch;el.hidden=!c;if(!c)return;const d=S.pts-c.score;
+  el.className='chres '+(d>0?'win':d<0?'lose':'');
+  el.innerHTML=(d>0?`<b>YOU BEAT ${esc(c.by.toUpperCase())}!</b><span>By ${d.toLocaleString()} points. Send it back to them.</span>`
+    :d<0?`<b>${esc(c.by.toUpperCase())} STILL LEADS</b><span>${c.score.toLocaleString()} to beat. You were ${(-d).toLocaleString()} short.</span>`
+    :`<b>A DEAD TIE!</b><span>You both scored ${c.score.toLocaleString()}.</span>`)+(d>0?'':`<button class="btn" onclick="chRetry()">TRY AGAIN</button>`)}
+
+const shText=()=>`🎬 I scored ${S.pts.toLocaleString()} with a ${S.links}-link chain on The Movie Chain Game. Can you beat it?`;
+const chText=()=>`🎬 I challenge you! I scored ${S.pts.toLocaleString()} with a ${S.links}-link chain on The Movie Chain Game. Same start, can you beat me?`;
+const phone=()=>matchMedia('(pointer:coarse)').matches;
+async function challenge(){
+  if(phone()&&navigator.share){try{await navigator.share({title:'The Movie Chain Game',text:chText(),url:chUrl()});return}catch(e){if(e.name==='AbortError')return}}
+  shOpen(true);
+}
+function shOpen(ch){
+  const text=ch?chText():shText(),url=ch?chUrl():SITE(),t=encodeURIComponent(text),u=encodeURIComponent(url);
+  S.sh={text,url,ch};
+  $('#shtt').textContent=ch?'CHALLENGE A FRIEND':'SHARE YOUR SCORE';
+  $('#shimg').hidden=ch;$('#shtxt').hidden=!ch;$('#shtxt').textContent=text;
+  const b=(l,a)=>`<button class="btn" ${a}>${l}</button>`,a=(l,h)=>`<a class="btn" href="${esc(h)}" target="_blank" rel="noopener">${l}</a>`;
+  $('#shbt').innerHTML=(navigator.share?`<button class="btn gold" id="shnat" onclick="shNative()">📤 ${ch?'SEND':'SHARE'}…</button>`:'')
+    +(ch?'':b('⬇️ SAVE IMAGE','id="shsave" onclick="shSave()"'))
+    +a('WHATSAPP',`https://wa.me/?text=${t}%20${u}`)+a('X',`https://x.com/intent/post?text=${t}&url=${u}`)
+    +(ch?a('✉️ EMAIL',`mailto:?subject=${encodeURIComponent('I challenge you: The Movie Chain Game')}&body=${t}%0A%0A${u}`):a('FACEBOOK',`https://www.facebook.com/sharer/sharer.php?u=${u}`))
+    +b(ch?'🔗 COPY LINK':'🔗 COPY TEXT','id="shcopy" onclick="shCopy()"');
+  $('#share').classList.add('on');if(!ch)shPreview();
+}
+function shClose(){$('#share').classList.remove('on')}
+async function shPreview(){
+  const im=$('#shimg'),want=S.recap;im.classList.add('wait');im.removeAttribute('src');
+  const c=await shCard();if(!c||S.recap!==want)return;
+  if(S.shUrl)URL.revokeObjectURL(S.shUrl);im.src=S.shUrl=URL.createObjectURL(c);im.classList.remove('wait');
+}
+const shFile=b=>new File([b],'movie-chain-score.png',{type:'image/png'});
+async function shNative(){
+  const {text,url,ch}=S.sh;let data={title:'The Movie Chain Game',text,url};
+  if(!ch){const b=await shCard();if(b){const d={files:[shFile(b)],text:text+' '+url};if(navigator.canShare&&navigator.canShare(d))data=d}}
+  try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')shCopy()}
+}
+async function shSave(){const b=await shCard();if(!b){toast('NO PICTURE','Could not make the image. Try again.',true);return}
+  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='movie-chain-score.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function shCopy(){const {text,url,ch}=S.sh,b=$('#shcopy'),was=b.textContent;
+  try{await navigator.clipboard.writeText(ch?url:text+' '+url);b.textContent='✓ COPIED';setTimeout(()=>b.textContent=was,1800)}catch{prompt('Copy this:',ch?url:text+' '+url)}}
+// The picture card is drawn once per game and kept, so the phone's share menu can open straight from the tap.
+function shCard(){if(!S.recap)return Promise.resolve(null);
+  if(S.cardFor!==S.recap){const r=S.recap;S.cardFor=r;S.card=drawCard(r,S.pts).catch(e=>{console.error(e);if(S.cardFor===r)S.cardFor=null;return null})}
+  return S.card}
+function shLoad(src){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';const t=setTimeout(()=>res(null),6000);
+  i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=src})}
+async function drawCard(rec,pts){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const box=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  const all=rec.chain,show=all.length>8?[...all.slice(0,7),null]:all; // null: the "+N more" frame
+  const [logo,...pics]=await Promise.all([shLoad('logo.png'),...show.map(n=>n&&n.img?shLoad(IMG+'w342'+n.img+'?card'):null),document.fonts.load('40px Bungee').catch(()=>{})]);
+  let g=x.createRadialGradient(W/2,330,60,W/2,500,1050);g.addColorStop(0,'#6a1a86');g.addColorStop(.5,'#2a0f48');g.addColorStop(1,'#0a0713');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const say=(s,y,size,col,sh,max=W-100)=>{x.font=`${size}px Bungee, sans-serif`;const w=x.measureText(s).width;if(w>max){size=Math.floor(size*max/w);x.font=`${size}px Bungee, sans-serif`}
+    if(sh){x.fillStyle=sh;x.fillText(s,W/2,y+Math.max(3,size*.05))}x.fillStyle=col;x.fillText(s,W/2,y)};
+  if(logo)x.drawImage(logo,W/2-95,34,190,190);
+  say('THE MOVIE CHAIN GAME',278,54,'#fff','#3a1a5a');
+  say('I SCORED',362,34,'#3de6ff');
+  say(pts.toLocaleString(),530,176,'#ffc83d','#8a5a00');
+  say(`${pl(rec.links).toUpperCase()} · ${rankOf(rec.links).name.toUpperCase()}`,600,40,'#fff');
+  // the chain on film
+  const rows=show.length>4?[show.slice(0,4),show.slice(4)]:[show],one=rows.length===1,fw=one?230:165,fh=one?330:228,gap=16,band=one?34:27;
+  let y=one?700:634,k=0;
+  for(const row of rows){
+    const sh=fh+band*2,w=row.length*(fw+gap)-gap,x0=(W-w)/2;
+    x.fillStyle='#120a1c';x.fillRect(0,y,W,sh);
+    x.fillStyle='#f4ecff';for(let hx=14;hx<W;hx+=44)for(const hy of [y+(band-16)/2,y+sh-(band+16)/2]){box(hx,hy,22,16,4);x.fill()}
+    row.forEach((n,i)=>{const X=x0+i*(fw+gap),Y=y+band,im=pics[k++],col=!n?'#ffc83d':n.type==='person'?'#3de6ff':'#ff3d81';
+      x.save();box(X,Y,fw,fh,12);x.clip();
+      x.fillStyle=n?`hsl(${hue(n.name)} 55% 30%)`:'#2a2342';x.fillRect(X,Y,fw,fh);
+      if(im){const s=Math.max(fw/im.width,fh/im.height),iw=im.width*s,ih=im.height*s;x.drawImage(im,X+(fw-iw)/2,Y+(fh-ih)/2,iw,ih)}
+      else{x.fillStyle='#fff';x.font='54px Bungee, sans-serif';x.fillText(n?initials(n.name):'+'+(all.length-7),X+fw/2,Y+fh/2+(n?0:10));if(!n){x.font='22px Bungee, sans-serif';x.fillText('MORE',X+fw/2,Y+fh/2+44)}}
+      if(n){g=x.createLinearGradient(0,Y+fh*.55,0,Y+fh);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.9)');x.fillStyle=g;x.fillRect(X,Y+fh*.55,fw,fh*.45);
+        x.fillStyle='#fff';x.font='700 20px system-ui, sans-serif';const L=[''];
+        for(const wd of n.name.split(' ')){const t=(L.at(-1)+' '+wd).trim();if(x.measureText(t).width>fw-20&&L.at(-1))L.push(wd);else L[L.length-1]=t}
+        const T=L.slice(0,3);if(L.length>3)T[2]+='…';T.forEach((s,j)=>x.fillText(s,X+fw/2,Y+fh-14-(T.length-1-j)*23,fw-14))}
+      x.restore();x.strokeStyle=col;x.lineWidth=5;box(X,Y,fw,fh,12);x.stroke();
+    });
+    y+=sh+(one?0:4);
+  }
+  say('CAN YOU BEAT IT?',one?1210:1264,48,'#ff3d81','#5a0a2e');
+  say('MOVIECHAINGAME.COM',one?1275:1318,30,'#ffc83d');
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('no image')),'image/png'));
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'){shClose();if($('#chal').classList.contains('on'))chClose()}});
 
 // ---- leaderboard (shared online) ----
 async function loadLB(){
@@ -1119,7 +1257,8 @@ $('#mpname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault
 mute(ls.get('cg_mute',false));menu();pool().catch(()=>{});
 { // an invite link (?room=CODE) opens the join screen; a room this phone is already in resumes
   const inv=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),saved=ls.get('cg_room',null);
-  if(saved&&saved.code&&(!inv||inv===saved.code)){Object.assign(MP,saved);if(location.search)history.replaceState(null,'',location.pathname);mpPoll()}
+  if(!inv&&new URLSearchParams(location.search).has('c'))chOpen();   // a challenge link: show who to beat
+  else if(saved&&saved.code&&(!inv||inv===saved.code)){Object.assign(MP,saved);if(location.search)history.replaceState(null,'',location.pathname);mpPoll()}
   else if(inv){ls.set('cg_room',null);mpOpen(inv)}
 }
 // warm up the start transition's high-res logo crops while the menu sits idle
