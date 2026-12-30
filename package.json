@@ -1,6 +1,7 @@
 {
   "name": "movie-chain-game",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "The Movie Chain Game: link actors to movies, powered by TMDB.",
   "scripts": {

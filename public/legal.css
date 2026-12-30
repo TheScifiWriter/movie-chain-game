@@ -1,0 +1,19 @@
+/* Shared by privacy.html and terms.html; colours and fonts match index.html */
+:root{color-scheme:dark;--bg:#0a0713;--ink:#f6f3ff;--mut:#b3adcb;--gold:#ffc83d;--pink:#ff3d81;--cy:#3de6ff;--disp:'Bungee',Impact,sans-serif;--sans:'Inter',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{color:var(--mut);font:500 15px/1.65 var(--sans);min-height:100dvh;padding:18px 16px 30px;overflow-wrap:break-word;background:radial-gradient(circle at 50% 0,rgba(122,24,150,.55),transparent 520px) no-repeat}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 4px)}
+main,header,footer{position:relative;max-width:680px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home{display:flex;align-items:center;gap:10px;font:400 14px/1.1 var(--disp);color:var(--ink);text-decoration:none}.home img{width:46px;height:46px}
+.play{font:400 13px var(--disp);color:#2b1a00;text-decoration:none;padding:11px 16px;border-radius:14px;background:linear-gradient(180deg,#ffe28a,var(--gold));box-shadow:0 4px 0 #b57f00;white-space:nowrap}.play:active{transform:translateY(3px);box-shadow:0 1px 0 #b57f00}
+h1{font:400 clamp(30px,8.5vw,46px)/1.05 var(--disp);color:var(--ink);text-shadow:0 4px 0 #3a1a5a;margin:34px 0 8px}
+.date{font-size:13px}
+h2{font:400 18px/1.25 var(--disp);color:var(--gold);margin:32px 0 8px}
+p+p,ul+p{margin-top:10px}ul{padding-left:20px;margin-top:8px}li{margin:6px 0}li::marker{color:var(--pink)}
+b{color:var(--ink)}main a,footer a{color:var(--cy)}
+a:focus-visible{outline:3px solid var(--cy);outline-offset:3px;border-radius:6px}
+.sum{margin-top:20px;padding:16px 18px;border-radius:18px;border:2px solid rgba(255,200,61,.45);background:rgba(255,200,61,.08);color:var(--ink)}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:11px;line-height:1.5;text-align:center;opacity:.75}
+footer img{width:54px;height:7px;vertical-align:0;margin-right:5px}footer p+p{margin-top:10px}

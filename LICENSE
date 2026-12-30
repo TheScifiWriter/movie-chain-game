@@ -1,0 +1,68 @@
+The Movie Chain Game - Proprietary License
+
+Copyright (c) 2026 Movie Chain Game. All rights reserved.
+
+This repository is publicly viewable, but it is not open source. No license or
+other right is granted except as stated below.
+
+1. What this license covers
+
+   "The Work" means the original material in this repository and on
+   https://moviechaingame.com, including its source code, game design as
+   expressed in that code, text, page layouts, visual design, logo, icons,
+   images, animations, sound effects and documentation. It does not include the
+   Third-Party Material described in section 4.
+
+2. What you may do
+
+   You may view the Work in this repository, and you may play the game at
+   https://moviechaingame.com for personal, non-commercial enjoyment, including
+   using its built-in features to share scores, challenges and room invites.
+
+3. What you may not do
+
+   Without prior written permission from the copyright holder, you may not:
+
+   a. copy or reproduce the Work, in whole or in part;
+   b. modify, adapt or translate the Work, or create works based on it;
+   c. publish, distribute, sublicense, sell, rent, host or mirror the Work, or
+      any copy or modified version of it;
+   d. use the Work, in whole or in part, for any commercial purpose; or
+   e. remove or alter any copyright, license or attribution notice.
+
+4. Third-Party Material
+
+   This license claims no rights in material that belongs to others, and it
+   does not limit any rights you have under their own licenses or terms. That
+   material remains the property of its respective owners, and includes:
+
+   - Movie and actor data and images from TMDB (https://www.themoviedb.org),
+     used under TMDB's terms. This project uses TMDB and the TMDB APIs but is
+     not endorsed, certified, or otherwise approved by TMDB. The TMDB logo,
+     movie posters, photographs, titles, names and trademarks belong to their
+     respective owners.
+   - three.js, under the MIT License (https://github.com/mrdoob/three.js).
+   - @netlify/blobs and other npm packages, under the licenses included with
+     each package.
+   - The Bungee and Inter typefaces, under the SIL Open Font License 1.1
+     (https://openfontlicense.org).
+
+5. Rights that are not affected
+
+   Nothing here limits rights that cannot be excluded by law, such as fair use
+   or fair dealing, or the rights that GitHub's Terms of Service give other
+   GitHub users to view and fork public repositories within GitHub.
+
+6. Permission requests
+
+   To ask for permission, open an issue at
+   https://github.com/TheScifiWriter/movie-chain-game/issues.
+   Permission is valid only if it is given in writing.
+
+7. No warranty
+
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE AND NONINFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, THE
+   COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+   ARISING FROM THE WORK OR ITS USE.

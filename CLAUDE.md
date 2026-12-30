@@ -48,4 +48,6 @@ A movie/actor chain trivia game with a bold arcade look. Mobile-first, also work
 - Front end: push to main; the Pages workflow publishes `public/`. Custom domain moviechaingame.com is set in the repo's Pages settings.
 - API: Netlify project `moviechaingame` (site id f325c4fc-0e38-4bda-8c32-17e5425e36e5), env var `TMDB_API_KEY`. Redeploy after changing `lib/` or `netlify/`: with the Netlify connector's deploy-site operation (move `.env` out of the folder while it uploads), or `npx netlify-cli deploy --prod`.
 - Never commit `.env`. Commits use the GitHub noreply email (repo-local git config), not a personal address.
-- TMDB attribution line on the menu is required by TMDB's terms; keep it.
+- TMDB attribution line on the menu is required by TMDB's terms; keep it, with the official logo (`public/tmdb.svg`, unaltered, less prominent than ours) and their exact notice wording. The © line and Privacy/Terms links sit under it.
+- `public/privacy.html` and `public/terms.html` (styles in `legal.css`) describe what the code really does. Update the privacy page and its date BEFORE shipping anything that changes data collection, storage or third-party services (analytics, ads, a new CDN). Google Analytics also needs opt-in consent for EEA/UK/Swiss visitors before it loads.
+- `LICENSE` is proprietary (all rights reserved, not open source). It lists third-party material; add to that list when adding a library, font or data source. Never put the owner's personal name or email in the repo.
